@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Device catalogue · Qualcomm × Arduino Innovation Lab</title>
+<meta name="author" content="Duy Nguyen (Daniel), Industry Liaison Officer, Swinburne Vietnam, Ho Chi Minh City">
+<meta name="description" content="51 Arduino and Qualcomm devices, each with its own 3D model, photo, project ideas and related units.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="sub" data-page="devices">
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img class="sw" src="img/swin_white.png" alt="Swinburne Vietnam"><span class="qa">×</span><img class="qa" src="img/qc_white.png" alt="Qualcomm"><span class="qa">×</span><img class="qa" src="img/ard_white.png" alt="Arduino"></a>
+    <nav class="links" id="links"><a href="index.html#gioi-thieu">About</a><a href="index.html#hanh-trinh">3D Journey</a><a href="index.html#hinh-anh">Gallery</a><a href="index.html#khong-gian">Spaces</a><a href="index.html#hoc-tap">Learning</a><a href="explore.html">Explore</a><a href="devices.html" class="on">Devices</a><a class="nav-play" href="play.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Play</a></nav>
+    <button class="burger" id="burger" aria-label="Menu"><i></i></button>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<section class="sec dev light" id="thiet-bi">
+  <div class="wrap">
+    <div class="sec-head"><div><div class="kick rv-up">Device catalogue</div><h2 class="h2 rv-up">51 devices, <b>each with its own 3D model</b></h2>
+      <div class="dstats rv-up"><div><b data-n="51">0</b><span>Devices</span></div><div><b data-n="5">0</b><span>Majors</span></div><div><b data-n="7" id="dsCat">0</b><span>Device groups</span></div><div><b data-n="22" id="dsUnits">0</b><span>Related units</span></div></div></div>
+      <p class="lead rv-up">Open any device to rotate its 3D model, explode its components, and see what it does, the fields it serves, project ideas and the Swinburne Vietnam units it supports.</p></div>
+  </div>
+  <div class="filters" id="filters"><div class="wrap">
+    <div class="fgrp" id="fcat"></div><div class="fsep"></div><div class="fgrp" id="fmaj"></div>
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search devices, units, projects..."></label>
+  </div></div>
+  <div class="wrap"><div id="dlist"></div><div class="empty" id="empty">No matching devices found.</div></div>
+</section>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="scrim" id="mscrim"></div>
+  <div class="mbox">
+    <div class="mstage" id="mstage"><div class="dots"></div><div class="note">3D model rebuilt from official product images</div><div class="drag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>Drag to rotate</div>
+      <div class="mtool"><div class="ex"><span>Explode</span><input type="range" id="mex" min="0" max="1" step="0.01" value="0"></div><button class="ib on" id="mrot">Auto-rotate</button><button class="ib" id="mwire">Wireframe</button><button class="ib" id="mreset">Reset</button></div>
+    </div>
+    <div class="minfo" id="minfo"></div>
+  </div>
+</div>
+
+<section class="pnext"><a href="play.html"><div><small>Next</small><b>Walk the lab and build a smart car</b></div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></section>
+
+<footer>
+  <div class="wrap">
+    <div><h6>Qualcomm × Arduino Innovation Lab</h6><p>CS Innovation Floor, Level 1, 34 Bach Dang, Ho Chi Minh City.<br>Department of Computer Science, Swinburne Vietnam.</p><p style="margin-top:12px">Renders and the floor model are design visualisations and may differ from the finished space. Device 3D models are rebuilt from official product images; product photos belong to Arduino, SunFounder and ELEGOO.</p></div>
+    <div><h6>Spec sources</h6><a href="https://docs.arduino.cc/hardware/ventuno-q/" target="_blank" rel="noopener">docs.arduino.cc · VENTUNO Q</a><a href="https://docs.arduino.cc/hardware/uno-q/" target="_blank" rel="noopener">docs.arduino.cc · UNO Q</a><a href="https://www.cnx-software.com/2026-08-25/299-arduino-ventuno-q-sbc-combines-qualcomm-dragonwing-iq8-soc-and-stm32h5-mcu/" target="_blank" rel="noopener">CNX Software · VENTUNO Q</a><a href="https://www.tomshardware.com/raspberry-pi/arduino-uno-q-review" target="_blank" rel="noopener">Tom's Hardware · UNO Q review</a><a href="https://store.arduino.cc/" target="_blank" rel="noopener">Arduino Store · product photos</a><a href="https://docs.arduino.cc/hardware/" target="_blank" rel="noopener">Arduino Docs · hardware</a></div>
+    <div><h6>Navigate</h6><a href="index.html#hanh-trinh">3D Journey</a><a href="index.html#hinh-anh">Gallery</a><a href="index.html#khong-gian">Four spaces</a><a href="index.html#hoc-tap">Learning</a><a href="explore.html">Explore the model</a><a href="devices.html">Device catalogue</a><a href="play.html">Play the lab simulator</a></div>
+    <div class="bot"><span>© 2026 Swinburne Vietnam · Department of Computer Science</span><span>Website and lab simulator designed and built by Duy Nguyen (Daniel), Industry Liaison Officer, Swinburne Vietnam, Ho Chi Minh City</span></div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="data.js"></script>
+<script src="models.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

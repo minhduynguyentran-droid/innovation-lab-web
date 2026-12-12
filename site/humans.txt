@@ -1,0 +1,8 @@
+/* TEAM */
+Design and development: Duy Nguyen (Daniel)
+Role: Industry Liaison Officer, Swinburne Vietnam, Ho Chi Minh City
+Website and lab simulator built in 2026 for the Qualcomm × Arduino Innovation Lab, Department of Computer Science, Swinburne Vietnam.
+
+/* THANKS */
+Avatars: Microsoft Rocketbox library (MIT)
+3D engine: three.js

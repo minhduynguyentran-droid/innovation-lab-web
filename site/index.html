@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qualcomm × Arduino Innovation Lab</title>
+<meta name="author" content="Duy Nguyen (Daniel), Industry Liaison Officer, Swinburne Vietnam, Ho Chi Minh City">
+<meta name="description" content="Qualcomm × Arduino Innovation Lab at Swinburne Vietnam, Level 1, 34 Bach Dang, Ho Chi Minh City: a playable lab simulator, an interactive 3D model, photoreal renders and the device catalogue.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="lock" data-page="home">
+
+<div class="loader" id="loader">
+  <div class="lk"><img class="sw" src="img/swin_white.png" alt="Swinburne"><span>×</span><img src="img/qc_white.png" alt="Qualcomm"><span>×</span><img src="img/ard_white.png" alt="Arduino"></div>
+  <div class="lp" id="ldPct">0%</div>
+  <div class="lb"><i id="ldBar"></i></div>
+  <div class="lt">Innovation Lab · 34 Bach Dang</div>
+</div>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img class="sw" src="img/swin_white.png" alt="Swinburne Vietnam"><span class="qa">×</span><img class="qa" src="img/qc_white.png" alt="Qualcomm"><span class="qa">×</span><img class="qa" src="img/ard_white.png" alt="Arduino"></a>
+    <nav class="links" id="links"><a href="#gioi-thieu">About</a><a href="#hanh-trinh">3D Journey</a><a href="#hinh-anh">Gallery</a><a href="#khong-gian">Spaces</a><a href="#hoc-tap">Learning</a><a href="explore.html">Explore</a><a href="devices.html">Devices</a><a class="nav-play" href="play.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Play</a></nav>
+    <button class="burger" id="burger" aria-label="Menu"><i></i></button>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<section class="hero" id="top">
+  <div class="bg" id="heroBg" style="background-image:url(renders/2_lab_aerial.jpg)"></div>
+  <div class="meta"><b>2026</b>Swinburne Vietnam<br>Computer Science</div>
+  <div class="wrap">
+    <a class="hero-new" href="#play"><span>New</span>Play the lab in your browser, before it opens</a>
+    <div class="kick hero-k">Level 1 · 34 Bach Dang · Ho Chi Minh City</div>
+    <h1><span class="ln"><span>Qualcomm <span class="x">×</span> Arduino</span></span><span class="ln"><span><b>Innovation Lab</b></span></span></h1>
+    <div class="sub">
+      <p class="hero-p">A space to learn and build with edge AI, IoT and robotics for Computer Science students. Explore the lab before it opens: play it as a visitor, fly through the 3D model or browse the renders.</p>
+      <div class="ctas"><a class="btn btn-p btn-play" href="play.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Play the lab simulator</a><a class="btn btn-g" href="explore.html">Explore in 3D</a><a class="btn btn-g" href="devices.html">Device catalogue</a></div>
+    </div>
+  </div>
+  <div class="scroll-ind"></div>
+</section>
+
+<div class="marq" aria-hidden="true"><div class="tr" id="marq"></div></div>
+
+<section class="sec intro" id="gioi-thieu">
+  <div class="dots"></div>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <div class="kick rv-up">The project</div>
+        <h2 class="h2 rv-up">One floor, <b>four spaces</b>, one ecosystem for innovation</h2>
+        <p class="lead rv-up">Level 1 at 34 Bach Dang is being reimagined as the Swinburne Vietnam CS Innovation Floor. At its centre is the Qualcomm × Arduino Innovation Lab, where students design, code and test real products with the Qualcomm Dragonwing edge AI platform and the Arduino ecosystem.</p>
+        <div class="pill3 rv-up"><span class="chip"><i style="background:#19A7AC"></i>Edge AI</span><span class="chip"><i style="background:#3DDC84"></i>Internet of Things</span><span class="chip"><i style="background:#A78BFA"></i>Robotics</span><span class="chip"><i style="background:#38BDF8"></i>Data Science</span><span class="chip"><i style="background:#FF4655"></i>Cybersecurity</span></div>
+      </div>
+      <div class="pic rv-up"><img id="introImg" src="renders/10_group_tables.jpg" alt="Petal table cluster in the lab"><div class="tag"><b>Petal tables</b>Four separable crescent tables that combine into one team table</div></div>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><b data-n="4">0</b><span>Spaces on Level 1: the Lab, Seminar Room, Applied Research Room and Lecturers Room</span></div>
+      <div class="stat"><b data-n="99">0</b><span>Seats across the floor, including 32 in the lab</span></div>
+      <div class="stat"><b data-n="51" id="stItems">0</b><span>Arduino and Qualcomm device types, from boards to 3D printers</span></div>
+      <div class="stat"><b data-n="7" id="stCats">0</b><span>Device groups: edge AI, sensors, wireless IoT, industrial, kits and fabrication</span></div>
+      <div class="stat"><b data-n="19" id="stUnitsC">0</b><span>Computer Science units that can use the lab</span></div>
+      <div class="stat"><b data-n="5">0</b><span>CS majors supported, from first-year units to capstone projects</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec play-spot" id="play">
+  <div class="ps-glow"></div>
+  <div class="wrap">
+    <div class="ps-head">
+      <div><div class="kick rv-up">Playable simulator · free in your browser</div><h2 class="h2 rv-up">Play the lab <b>before it opens</b></h2></div>
+      <p class="lead rv-up">Walk all four spaces as a visitor, open the doors, sit at the AI computers, play a game in every room and build a smart car with the lab's real hardware. It runs on a phone or a computer, with nothing to install.</p>
+    </div>
+    <div class="ps-main rv-up">
+      <div class="ps-shots" id="playShots">
+        <figure class="on"><img src="renders/game_lab.jpg" alt="A visitor at the Arduino and Qualcomm display wall in the simulator"><figcaption>Walk the lab in first or third person, with your own avatar</figcaption></figure>
+        <figure><img src="renders/game_pc.jpg" alt="A visitor seated at a Workstation PC in the AI compute row"><figcaption>Sit at the AI computers and log in to Lab OS</figcaption></figure>
+        <figure><img src="renders/game_match.jpg" alt="The Model Match game"><figcaption>Model Match: pick the right machine for real AI jobs</figcaption></figure>
+        <figure><img src="renders/game_car.jpg" alt="The Smart Car Workbench"><figcaption>Build a smart car, road-test it, then drive it round the lab</figcaption></figure>
+        <figure><img src="renders/game_door.jpg" alt="The lab entrance in the simulator"><figcaption>Open the doors and visit every room on Level 1</figcaption></figure>
+        <a class="ps-play" href="play.html" aria-label="Play the lab simulator"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a>
+        <div class="ps-dots" id="playDots"></div>
+      </div>
+      <div class="ps-side">
+        <ul class="ps-feat">
+          <li><b>Four rooms to explore</b>The lab, Seminar Room, Applied Research Room and Lecturers Room, with doors you open yourself and students and lecturers at work you can talk to.</li>
+          <li><b>The AI computers</b>Sit at a Workstation PC, Mac mini, Mac Studio or the ASUS Ascent GX10 and compare their specs.</li>
+          <li><b>Six games and challenges</b>Smart Car Workbench, Wire It Up, Edge AI Trainer, Model Match, Edge AI Quiz and Sensor Tap.</li>
+          <li><b>Make things</b>Start a 3D print and watch it grow layer by layer, or laser-cut a name tag.</li>
+          <li><b>Eight lost Modulinos</b>Hidden round the floor. Find them all, earn badges and take a photo to share.</li>
+        </ul>
+        <div class="ps-keys"><div><span>Computer</span><kbd>W A S D</kbd> walk · <kbd>Mouse</kbd> look · <kbd>E</kbd> use</div><div><span>Phone</span>Left thumb to walk · drag to look · tap the round button</div></div>
+        <div class="ps-cta"><a class="btn btn-p btn-play btn-lg" href="play.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Play now</a><span>No download or sign-up</span></div>
+        <div class="ps-qr"><img src="img/play-qr.svg" width="112" height="112" alt="QR code that opens the lab simulator"><div><b>Scan to play on your phone</b>Point your camera at the code, then turn your phone sideways.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="story" id="hanh-trinh">
+  <div class="stage" id="stage">
+    <div class="c3d" id="storyHost"></div>
+    <div class="vig"></div>
+    <div id="zlabels"></div>
+    <div class="load3d" id="load3d"><div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" stroke="rgba(255,255,255,.12)" stroke-width="3" fill="none"/><circle id="ldc" cx="42" cy="42" r="38" stroke="#19A7AC" stroke-width="3" fill="none" stroke-dasharray="238.8" stroke-dashoffset="238.8" stroke-linecap="round"/></svg><div class="pc" id="ldp">0%</div></div><p>Loading 3D model</p></div>
+    <div class="chap" data-c="0"><div class="n">01 / 06</div><h3>The whole of <b>Level 1</b></h3><p>The entire floor at 34 Bach Dang, rebuilt from the as-built drawings. The ceiling, green epoxy floor and outer walls stay; the furniture and equipment are all new.</p></div>
+    <div class="chap" data-c="1"><div class="n">02 / 06</div><h3>Four spaces, <b>one ecosystem</b></h3><p>The Innovation Lab sits at the centre, linked to the Seminar Room for classes and events, the Applied Research Room and the CS Lecturers Room.</p><div class="chips" id="zchips"></div></div>
+    <div class="chap" data-c="2"><div class="n">03 / 06</div><h3>Step into the <b>Innovation Lab</b></h3><p>Thirty seats arranged flexibly for classes, workshops and team work. Three Qualcomm and Arduino feature walls give the space its identity.</p></div>
+    <div class="chap" data-c="3"><div class="n">04 / 06</div><h3>Petal tables <b>that separate</b></h3><p>Each cluster is four identical crescent tables. Together they seat a team of four; apart, they form a classroom, a presentation layout or a product showcase.</p></div>
+    <div class="chap" data-c="4"><div class="n">05 / 06</div><h3>Showcase <b>and make</b></h3><p>Backlit board shelves, a 65-inch demo screen, a pegboard tools wall, FDM and resin 3D printers, a laser cutter and a robot test zone on the floor.</p></div>
+    <div class="chap" data-c="5"><div class="n">06 / 06</div><h3>AI power <b>on site</b></h3><p>Workstation PCs and Mac minis for training models, with a Mac Studio and an ASUS Ascent GX10 for larger ones, paired with VENTUNO Q and UNO Q boards for on-device inference. Open Explore to look around yourself.</p></div>
+    <div class="srail" id="srail"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<section class="sec light" id="ai-compute">
+  <div class="wrap">
+    <div class="sec-head"><div><div class="kick rv-up">AI compute on site</div><h2 class="h2 rv-up">The machines behind <b>the models</b></h2></div><p class="lead rv-up">Students train, run and deploy AI in the lab itself: CUDA workstations for training, Macs for apps and media, and an NVIDIA Grace Blackwell system with 128 GB of memory for large language models.</p></div>
+    <figure class="ai-hero rv-up"><img src="renders/ai_row.jpg" alt="The AI compute row in the 3D model of the lab" loading="lazy"><figcaption>The AI compute row in the 3D model. The lab is opening soon.</figcaption></figure>
+    <div class="aigrid" id="aigrid"></div>
+    <div class="ai-foot rv-up"><p id="aikit"></p><a class="btn btn-p" href="play.html">Sit at one in the simulator</a></div>
+  </div>
+</section>
+
+<section class="gal" id="hinh-anh">
+  <div class="gal-pin" id="galPin">
+    <div class="gal-top"><div><div class="kick">Photoreal renders</div><h2 class="h2">The lab, <b>finished</b></h2></div><div class="gal-cnt"><span id="galN">01</span><small id="galT">/ 12</small></div></div>
+    <div class="track" id="track"></div>
+  </div>
+</section>
+<section class="gal gal-ref" id="ha-noi">
+  <div class="gal-pin">
+    <div class="gal-top"><div><div class="kick">Design reference · Hanoi</div><h2 class="h2">The look, <b>already real</b></h2><p class="gal-lead">Photos of the Qualcomm × Arduino Innovation Lab at Swinburne Innovation Centre Hanoi. The HCMC lab follows the same design language, adapted to Level 1 at 34 Bach Dang, and is opening soon.</p></div><div class="gal-cnt"><span class="galN">01</span><small class="galT">/ 08</small></div></div>
+    <div class="track"></div>
+  </div>
+</section>
+<div class="lb" id="lb"><img id="lbImg" alt=""><div class="cp" id="lbCap"></div><button class="pv" id="lbP">‹</button><button class="nx" id="lbN">›</button><button class="cl" id="lbX">×</button></div>
+
+<section class="sec light" id="khong-gian">
+  <div class="wrap">
+    <div class="sec-head"><div><div class="kick rv-up">Four spaces</div><h2 class="h2 rv-up">Every room has <b>a role</b></h2></div><p class="lead rv-up">Choose a space to fly straight to it in the 3D model.</p></div>
+    <div class="zgrid" id="zgrid"></div>
+  </div>
+</section>
+
+<section class="sec cur" id="hoc-tap">
+  <div class="dots"></div>
+  <div class="wrap">
+    <div class="sec-head"><div><div class="kick rv-up">Built around the curriculum</div><h2 class="h2 rv-up">Five majors, <b>one lab</b></h2></div><p class="lead rv-up">Every device was chosen for real units in the Swinburne Vietnam Computer Science programme. Choose a major to filter the device catalogue.</p></div>
+    <div class="mjgrid" id="mjgrid"></div>
+    <div class="cap-row rv-up"><b>Capstone projects</b><p>In COS40005 and COS40006 Computing Technology Project A/B, teams use the VENTUNO Q, 3D printers and the robot test zone to build complete products for industry partners.</p></div>
+  </div>
+</section>
+
+<section class="sec hub light" id="hub">
+  <div class="wrap">
+    <div class="sec-head"><div><div class="kick rv-up">Go further</div><h2 class="h2 rv-up">Three ways to <b>get hands-on</b></h2></div><p class="lead rv-up">Each opens on its own page.</p></div>
+    <div class="hgrid">
+      <a class="hc rv-up" href="explore.html"><img src="renders/12_lab_overview_from_corner.jpg" alt="" loading="lazy"><div class="in"><div class="no">Interactive</div><h3><b>Explore</b> in 3D</h3><p>Orbit, walk inside, cut the walls at any height and measure the lab yourself.</p><span class="go">Open →</span></div></a>
+      <a class="hc rv-up" href="devices.html"><img src="renders/6_tools_wall.jpg" alt="" loading="lazy"><div class="in"><div class="no">Catalogue</div><h3>51 <b>devices</b></h3><p>Every board, module and kit with its own 3D model, photo and project ideas.</p><span class="go">Open →</span></div></a>
+      <a class="hc rv-up" href="play.html"><img src="renders/13_lab_overview_to_entrance.jpg" alt="" loading="lazy"><div class="in"><div class="no">Game</div><h3>Walk the lab and <b>build a smart car</b></h3><p>Explore the whole floor as a visitor, then pick real lab hardware and road-test your car.</p><span class="go">Open →</span></div></a>
+    </div>
+  </div>
+</section>
+<section class="sec partners">
+  <div class="dots"></div>
+  <div class="wrap">
+    <div class="kick rv-up">Partners</div>
+    <h2 class="h2 rv-up">Building the next generation of <b>AI and IoT</b> engineers</h2>
+    <p class="lead rv-up">Swinburne Vietnam works with Qualcomm and Arduino to bring edge AI and open hardware into classrooms, projects and the student community in Ho Chi Minh City.</p>
+    <div class="plogos rv-up"><img class="sw" src="img/swin_white.png" alt="Swinburne Vietnam"><span>×</span><img src="img/qc_white.png" alt="Qualcomm"><span>×</span><img src="img/ard_white.png" alt="Arduino"></div>
+    <div class="ctas rv-up"><a class="btn btn-p" href="explore.html">Open the 3D model <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-g" href="devices.html">Device catalogue</a></div>
+  </div>
+</section>
+
+
+<footer>
+  <div class="wrap">
+    <div><h6>Qualcomm × Arduino Innovation Lab</h6><p>CS Innovation Floor, Level 1, 34 Bach Dang, Ho Chi Minh City.<br>Department of Computer Science, Swinburne Vietnam.</p><p style="margin-top:12px">Renders and the floor model are design visualisations and may differ from the finished space. Device 3D models are rebuilt from official product images; product photos belong to Arduino, SunFounder and ELEGOO.</p></div>
+    <div><h6>Spec sources</h6><a href="https://docs.arduino.cc/hardware/ventuno-q/" target="_blank" rel="noopener">docs.arduino.cc · VENTUNO Q</a><a href="https://docs.arduino.cc/hardware/uno-q/" target="_blank" rel="noopener">docs.arduino.cc · UNO Q</a><a href="https://www.cnx-software.com/2026-08-25/299-arduino-ventuno-q-sbc-combines-qualcomm-dragonwing-iq8-soc-and-stm32h5-mcu/" target="_blank" rel="noopener">CNX Software · VENTUNO Q</a><a href="https://www.tomshardware.com/raspberry-pi/arduino-uno-q-review" target="_blank" rel="noopener">Tom's Hardware · UNO Q review</a><a href="https://store.arduino.cc/" target="_blank" rel="noopener">Arduino Store · product photos</a><a href="https://docs.arduino.cc/hardware/" target="_blank" rel="noopener">Arduino Docs · hardware</a></div>
+    <div><h6>Navigate</h6><a href="index.html#hanh-trinh">3D Journey</a><a href="index.html#hinh-anh">Gallery</a><a href="index.html#khong-gian">Four spaces</a><a href="index.html#hoc-tap">Learning</a><a href="explore.html">Explore the model</a><a href="devices.html">Device catalogue</a><a href="play.html">Play the lab simulator</a></div>
+    <div class="bot"><span>© 2026 Swinburne Vietnam · Department of Computer Science</span><span>Website and lab simulator designed and built by Duy Nguyen (Daniel), Industry Liaison Officer, Swinburne Vietnam, Ho Chi Minh City</span></div>
+  </div>
+</footer>
+
+<a class="fab-play" id="fabPlay" href="play.html"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Play the lab</a>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="lab-fixes.js"></script>
+<script src="lab-pcs.js"></script>
+<script src="lab-merge.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

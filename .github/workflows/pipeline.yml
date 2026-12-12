@@ -1,0 +1,124 @@
+# CI/CD for the Innovation Lab website and simulator.
+# - Every pull request and push: run the site checks.
+# - Push to main (or a manual run): zip site/ and deploy it to the existing
+#   Amplify Hosting app (manual-deploy app, same URL as before), then confirm it is live.
+# Setup (one time): see DEPLOY.md.
+name: Check and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check the site
+        run: node scripts/check-site.mjs
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL || 'https://main.d33fbr4snj8doh.amplifyapp.com' }}
+    concurrency:
+      group: amplify-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write   # lets GitHub sign in to AWS with OIDC, no stored keys
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+      APP_ID: ${{ vars.AMPLIFY_APP_ID || 'd33fbr4snj8doh' }}
+      BRANCH: ${{ vars.AMPLIFY_BRANCH || 'main' }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://main.d33fbr4snj8doh.amplifyapp.com' }}
+    steps:
+      - name: Check the AWS secret is set
+        id: cfg
+        env:
+          ROLE: ${{ secrets.AWS_ROLE_ARN }}
+        run: |
+          if [ -z "$ROLE" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::AWS_ROLE_ARN is not set, so nothing was deployed. See DEPLOY.md, one-time setup."
+            echo "### Not deployed: add the AWS_ROLE_ARN secret (see DEPLOY.md)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.cfg.outputs.ready == 'true'
+
+      - name: Sign in to AWS
+        if: steps.cfg.outputs.ready == 'true'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Zip the site (index.html at the zip root)
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          cd site
+          zip -qr ../site.zip . -x '.*'
+          cd ..
+          ls -lh site.zip
+
+      - name: Upload and start the Amplify deployment
+        if: steps.cfg.outputs.ready == 'true'
+        id: deploy
+        run: |
+          set -euo pipefail
+          out=$(aws amplify create-deployment --app-id "$APP_ID" --branch-name "$BRANCH" --output json)
+          job=$(jq -r .jobId <<<"$out")
+          url=$(jq -r .zipUploadUrl <<<"$out")
+          curl --fail --silent --show-error -X PUT -H "Content-Type: application/zip" --upload-file site.zip "$url"
+          aws amplify start-deployment --app-id "$APP_ID" --branch-name "$BRANCH" --job-id "$job" >/dev/null
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+          echo "Started Amplify job $job"
+
+      - name: Wait for Amplify to finish
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 90); do
+            status=$(aws amplify get-job --app-id "$APP_ID" --branch-name "$BRANCH" \
+              --job-id "${{ steps.deploy.outputs.job }}" --query 'job.summary.status' --output text)
+            echo "Status: $status"
+            case "$status" in
+              SUCCEED) exit 0 ;;
+              FAILED|CANCELLED) echo "::error::Amplify job ${{ steps.deploy.outputs.job }} ended as $status"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Timed out waiting for Amplify"; exit 1
+
+      - name: Confirm the new build is live
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          for page in index.html play.html lab-fixes.js; do
+            want=$(sha256sum "site/$page" | cut -d' ' -f1)
+            ok=
+            for i in 1 2 3 4 5 6; do
+              got=$(curl -fsSL -H 'Cache-Control: no-cache' "$SITE_URL/$page?cb=$GITHUB_RUN_ID-$i" | sha256sum | cut -d' ' -f1) || got=
+              if [ "$got" = "$want" ]; then ok=1; break; fi
+              sleep 10
+            done
+            [ -n "$ok" ] || { echo "::error::$SITE_URL/$page does not match this commit"; exit 1; }
+            echo "Live: $page"
+          done
+          echo "### Deployed to $SITE_URL" >> "$GITHUB_STEP_SUMMARY"

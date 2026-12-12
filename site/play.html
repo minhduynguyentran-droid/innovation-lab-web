@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Innovation Lab Simulator · Qualcomm × Arduino</title>
+<meta name="author" content="Duy Nguyen (Daniel), Industry Liaison Officer, Swinburne Vietnam, Ho Chi Minh City">
+<meta name="description" content="Walk through the Qualcomm × Arduino Innovation Lab at Swinburne Vietnam in first or third person, then build and test your own smart car with the lab's hardware.">
+<link rel="stylesheet" href="play.css?v=20261203a">
+</head>
+<body>
+
+<div id="view"></div>
+
+<div class="ov" id="loading">
+  <div class="logos"><img src="img/swin_white.png" alt="Swinburne"><span>×</span><img src="img/qc_white.png" alt="Qualcomm"><span>×</span><img src="img/ard_white.png" alt="Arduino"></div>
+  <div class="bar"><i id="ldbar"></i></div>
+  <p id="ldtxt">Loading the lab 0%</p>
+  <p class="credit">Designed and built by Duy Nguyen (Daniel)<br><span>Industry Liaison Officer, Swinburne Vietnam, Ho Chi Minh City</span></p>
+</div>
+
+<div class="ov hide" id="menu">
+  <div class="menu">
+    <div class="logos"><img src="img/swin_white.png" alt="Swinburne"><span>×</span><img src="img/qc_white.png" alt="Qualcomm"><span>×</span><img src="img/ard_white.png" alt="Arduino"></div>
+    <div class="kick">Level 1 · 34 Bach Dang · Visitor mode</div>
+    <h1>Innovation Lab <b>Simulator</b></h1>
+    <p class="lead">Walk through all four spaces as a visitor, open the doors, try the AI computers, pick up real lab hardware and build with it, take on quests from the people in the lab, step into VR, hunt for eight lost Modulinos, then build and road-test a smart car.</p>
+    <div class="pick" id="pickView">
+      <button data-v="fp" class="on"><b>First person</b><span>See through your own eyes. Best for exploring.</span></button>
+      <button data-v="tp"><b>Third person</b><span>Follow your visitor avatar from behind.</span></button>
+    </div>
+    <p class="land-note">Best in landscape: your phone will turn sideways when you enter.</p>
+    <div class="row"><button class="btn btn-p" id="go">Enter the lab</button><button class="btn btn-g" id="mAvatar">Customise avatar</button><a class="btn btn-g" href="index.html">Back to website</a></div>
+    <p class="credit">Designed and built by Duy Nguyen (Daniel)<br><span>Industry Liaison Officer, Swinburne Vietnam, Ho Chi Minh City</span></p>
+    <div class="keys">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</div><div><kbd>Mouse</kbd> look</div><div><kbd>Shift</kbd> run</div><div><kbd>E</kbd> use, open doors, play</div><div><kbd>V</kbd> switch view</div><div><kbd>C</kbd> avatar</div><div><kbd>F</kbd> photo</div><div><kbd>Q</kbd> put down</div><div><kbd>R</kbd> drink</div><div><kbd>1</kbd>-<kbd>4</kbd> reply</div><div><kbd>Esc</kbd> settings</div>
+    </div>
+  </div>
+</div>
+
+<div class="rotate" id="rotate"><svg viewBox="0 0 64 64" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="6" width="26" height="52" rx="5"/><path d="M29 51h6"/></svg><h2>Turn your phone <b>sideways</b></h2><p>The Innovation Lab Simulator is played in landscape.</p><button class="btn btn-p" id="rotBtn">Switch to landscape</button></div>
+
+<div id="hud" class="hide">
+  <div class="hl">
+    <div class="chip zone" id="zone"><i></i><span id="zname">Corridor</span></div>
+    <button class="chip goals" id="goalsBtn" title="Goals (G)"><span>Goals</span><b id="objN">0/5</b></button>
+    <div class="glass obj min" id="obj"><ul id="objL"></ul></div>
+  </div>
+  <div class="hr">
+    <button class="ib" id="bView" title="Switch view (V)"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="tip" id="bViewT">First person</span></button>
+    <button class="ib" id="bMap" title="Map (M)"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="tip">Map</span></button>
+    <button class="ib" id="bSelfie" title="Take a photo (F)"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="tip">Photo</span></button>
+    <button class="ib" id="bAvatar" title="Customise avatar (C)"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c0-4 3.1-7 7-7s7 3 7 7"/></svg><span class="tip">Avatar</span></button>
+    <button class="ib" id="bSet" title="Settings and pause (Esc)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span class="tip">Settings</span></button>
+  </div>
+  <div class="cross" id="cross"></div>
+  <div class="hb"><div class="chip" id="look"></div><div class="chip" id="prompt"></div></div>
+  <div class="chip" id="toast"><b></b><span></span></div>
+  <div class="chip" id="coach"></div>
+  <div class="chip" id="lockhint">Click to look around · <b>Esc</b> for settings</div>
+  <div class="mini" id="mini"><canvas id="miniCv" width="360" height="360"></canvas></div>
+  <div id="card" class="glass"><button class="x" id="cardX" aria-label="Close">×</button><img id="cardImg" alt=""><div class="in"><div class="kick" id="cardK"></div><h3 id="cardT"></h3><p id="cardD"></p><button class="btn btn-p hide" id="cardGo">Open the workbench</button><button class="btn btn-g hide" id="cardDrive">Drive your car</button></div></div>
+  <div id="touchL"></div><div id="look-pad"></div><div id="joy"><i></i></div><button id="act">E</button>
+</div>
+
+<div id="pause" class="hide">
+  <div class="pbox">
+    <aside class="pnav">
+      <div class="kick">Innovation Lab Simulator</div><h2>Paused</h2>
+      <button class="btn btn-p" id="pResume">Resume</button>
+      <nav id="pTabs"><button data-p="settings" class="on">Settings</button><button data-p="goals">Goals and badges</button><button data-p="controls">Controls</button></nav>
+      <button class="btn btn-g" id="pAvatar">Customise avatar</button>
+      <a class="btn btn-g" href="index.html">Exit to website</a>
+    </aside>
+    <section class="pbody">
+      <div class="pg on" id="pg-settings">
+        <h3>Settings</h3>
+        <div class="srow"><span>Camera view</span><div class="seg" data-set="view"><button data-v="fp">First person</button><button data-v="tp">Third person</button></div></div>
+        <div class="srow"><span>Third-person camera</span><div class="seg" data-set="shoulder"><button data-v="0">Centred</button><button data-v="1">Over the shoulder</button></div></div>
+        <div class="srow"><span>Field of view <b id="vFov"></b></span><input type="range" id="sFov" min="55" max="95" step="1"></div>
+        <div class="srow"><span>Look sensitivity <b id="vSens"></b></span><input type="range" id="sSens" min="0.3" max="2.5" step="0.05"></div>
+        <div class="srow"><span>Invert vertical look</span><label class="tg"><input type="checkbox" id="sInv"><i></i></label></div>
+        <div class="srow"><span>Graphics quality</span><div class="seg" data-set="quality"><button data-v="auto">Auto</button><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
+        <h3>On-screen display</h3>
+        <div class="srow"><span>Minimap</span><label class="tg"><input type="checkbox" id="sMini"><i></i></label></div>
+        <div class="srow"><span>Goals tracker</span><label class="tg"><input type="checkbox" id="sGoals"><i></i></label></div>
+        <div class="srow"><span>Station labels in the world</span><label class="tg"><input type="checkbox" id="sLabels"><i></i></label></div>
+        <div class="srow"><span>Object names under the crosshair</span><label class="tg"><input type="checkbox" id="sNames"><i></i></label></div>
+        <div class="srow"><span>Crosshair</span><label class="tg"><input type="checkbox" id="sCross"><i></i></label></div>
+        <div class="srow"><span>Fade the HUD while walking</span><label class="tg"><input type="checkbox" id="sFade"><i></i></label></div>
+      </div>
+      <div class="pg" id="pg-goals"><h3>Visitor goals</h3><ul class="glist" id="pGoals"></ul><h3>Badges</h3><div id="badges"></div><button class="btn btn-g" id="pReset">Reset progress</button></div>
+      <div class="pg" id="pg-controls"><h3>Controls</h3><div class="ctl">
+        <div><span>Move</span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><div><span>Look</span><kbd>Mouse</kbd></div><div><span>Run</span><kbd>Shift</kbd></div><div><span>Use things, open doors, play games</span><kbd>E</kbd></div>
+        <div><span>Switch view</span><kbd>V</kbd></div><div><span>Large map</span><kbd>M</kbd></div><div><span>Goals</span><kbd>G</kbd></div><div><span>Customise avatar</span><kbd>C</kbd></div><div><span>Take a photo</span><kbd>F</kbd></div><div><span>Put down what you carry</span><kbd>Q</kbd></div><div><span>Drink your coffee</span><kbd>R</kbd></div><div><span>Reply when someone talks to you</span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></div>
+        <div><span>Hide or show the HUD</span><kbd>H</kbd></div><div><span>Settings and pause</span><kbd>Esc</kbd></div></div>
+        <p class="pnote">On phones: put your left thumb anywhere on the left half to move (push further to run), drag on the right half to look, and tap the round button when it appears next to a station, a door or a machine. Games show their own controls at the bottom of each panel.</p></div>
+    </section>
+  </div>
+</div>
+
+<div id="cust" class="hide">
+  <div class="cs-top"><h2>Create your <b>visitor</b></h2><div class="cs-tabs"></div><button class="cs-x" id="csCancel" aria-label="Close">×</button></div>
+  <div class="cs-main">
+    <div class="cs-stage"><div class="cs-tools"><button id="csFace">Face or full body</button><button id="csWalk">Walk preview</button></div><p class="cs-hint">Drag to turn · scroll to zoom</p></div>
+    <div class="cs-panel"></div>
+  </div>
+  <div class="cs-foot"><button class="btn btn-g" id="csRand">Randomise</button><button class="btn btn-g" id="csReset">Default look</button><span class="sp"></span><button class="btn btn-p" id="csSave">Save look</button></div>
+</div>
+
+<div id="game" class="hide">
+  <div class="gbox">
+    <div class="ghead"><h2>Smart Car <b style="color:var(--mint);font-weight:600">Workbench</b></h2><div class="steps" id="gsteps"></div><button class="gx" id="gx" aria-label="Close">×</button></div>
+    <div class="gbody"><div class="gleft" id="gleft"></div>
+      <div class="gright"><canvas id="carcv" width="640" height="400"></canvas><div class="stats" id="gstats"></div><div class="checks" id="gchecks"></div></div></div>
+    <div class="gfoot"><button class="btn btn-g" id="gback">Back</button><div class="mid" id="gmid"></div><button class="btn btn-p" id="gnext">Next</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="data.js?v=20261203a"></script>
+<script src="lab-fixes.js?v=20261203a"></script>
+<script src="lab-pcs.js?v=20261203a"></script>
+<script src="lab-merge.js?v=20261203a"></script>
+<script src="play-look.js?v=20261203a"></script>
+<script src="play-avatar.js?v=20261203a"></script>
+<script src="play-npc.js?v=20261203a"></script>
+<script src="play-game.js?v=20261203a"></script>
+<script src="models.js?v=20261203a"></script>
+<script src="play-mini.js?v=20261203a"></script>
+<script src="play-props.js?v=20261203a"></script>
+<script src="play-fun.js?v=20261203a"></script>
+<script src="play-life.js?v=20261203a"></script>
+<script src="play-interact.js?v=20261203a"></script>
+<script src="play-world.js?v=20261203a"></script>
+<script src="play.js?v=20261203a"></script>
+</body>
+</html>
