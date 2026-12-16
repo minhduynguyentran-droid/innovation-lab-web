@@ -41,6 +41,7 @@ Run the checks locally before pushing: `node scripts/check-site.mjs` (Node 18 or
 ## Troubleshooting
 
 - `Could not assume role` / `Not authorized to perform sts:AssumeRoleWithWebIdentity`: the repo name in the setup script does not match this repo, or the secret is missing. Fix and re-run the script.
+- `Not authorized to perform sts:AssumeRoleWithWebIdentity` although the secret is set: GitHub may send the repo with ID numbers (`owner@123/repo@456`). The setup script now allows both forms; re-run it. CloudTrail's `AssumeRoleWithWebIdentity` events show the exact name GitHub sent.
 - `AccessDenied` on `amplify:CreateDeployment`: wrong region or app id. Set `AWS_REGION` / `AMPLIFY_APP_ID` variables and re-run the setup script with the same values.
 - `BadRequestException ... connected to a repository`: the Amplify app was switched to Git; this workflow is for the manual-deploy app.
 - Live check fails but Amplify shows success: the CDN may still be refreshing. Re-run the job.
