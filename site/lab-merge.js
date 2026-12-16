@@ -45,21 +45,21 @@ function merge(root, keep, parent) {
         const a = get(i) + vo, b = get(i + 1) + vo, c = get(i + 2) + vo;
         idx[io++] = a; if (flip) { idx[io++] = c; idx[io++] = b; } else { idx[io++] = b; idx[io++] = c; }
       }
-      vo += P.count; o.visible = false;
+      o.userData.mrg = [vo, P.count]; vo += P.count; o.visible = false;
     });
     const mg = new T.BufferGeometry();
     mg.setAttribute('position', new T.BufferAttribute(pos, 3)); if (nor) mg.setAttribute('normal', new T.BufferAttribute(nor, 3)); if (uv) mg.setAttribute('uv', new T.BufferAttribute(uv, 2));
     mg.setIndex(new T.BufferAttribute(idx, 1)); mg.computeBoundingSphere(); mg.computeBoundingBox();
-    const mesh = new T.Mesh(mg, G.mat); mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.merged = G.list.length;
+    const mesh = new T.Mesh(mg, G.mat); G.list.forEach(o => { o.userData.mrgMesh = mesh; }); mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.merged = G.list.length;
     out.add(mesh);
   });
   if (parent) { out.children.slice().forEach(c => { c.matrixAutoUpdate = true; parent.add(c); }); }
   return out;
 }
 /* The floor model is served as three text parts (lab.1.json to lab.3.json) because CDNs such as Amplify and CloudFront
-   only compress files under 10 MB: in one 11.7 MB file it would travel uncompressed. The parts download in parallel,
+   only compress files under 10 MB: in one 13.6 MB file it would travel uncompressed. The parts download in parallel,
    are joined and parsed as one glTF. onProgress(0..1) counts real bytes received. Falls back to lab.json if parts are missing. */
-const PARTS = ['lab.1.json', 'lab.2.json', 'lab.3.json'], RAW = 11740648;
+const PARTS = ['lab.1.json', 'lab.2.json', 'lab.3.json'], RAW = 13595058;
 /* the wall art sits flush with the wall, so frame and wall flicker into each other: lift it 3 cm into the room */
 function fixScene(sc) {
   sc.updateMatrixWorld(true); const arts = [];
@@ -101,5 +101,12 @@ function spreadChairs(list, dist) {
     a.u.userData.dir.multiplyScalar(s);
   });
 }
-window.LabMerge = { merge, mergeLocal: g => merge(g, null, g), load, spreadChairs };
+/* moves already-merged meshes (a chair pulled out from its table): shifts their vertices inside the merged geometry */
+function shift(list, dx, dy, dz) {
+  const touched = new Set();
+  list.forEach(o => { const m = o.userData.mrgMesh, r = o.userData.mrg; if (!m || !r) return; const a = m.geometry.attributes.position.array;
+    for (let i = r[0]; i < r[0] + r[1]; i++) { a[i * 3] += dx; a[i * 3 + 1] += dy; a[i * 3 + 2] += dz; } touched.add(m); });
+  touched.forEach(m => { m.geometry.attributes.position.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox(); });
+}
+window.LabMerge = { merge, mergeLocal: g => merge(g, null, g), load, spreadChairs, shift };
 })();
