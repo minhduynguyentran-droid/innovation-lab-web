@@ -20,7 +20,7 @@ const ZCOL = { z1a: '#19A7AC', z1b: '#7C8CF8', z2: '#F2A93B', z3: '#E0607E' };
 const ZNAME = { z1a: 'Innovation Lab', z1b: 'Seminar Room', z2: 'Applied Research Room', z3: 'CS Lecturers Room' };
 const inPoly = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if (((zi > z) !== (zj > z)) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
 const zoneAt = (x, z) => { for (const k in ZPOLY) if (inPoly(x, z, ZPOLY[k])) return k; return null; };
-const TYPE_NAME = {2: 'Co-working counter, 6 stools', 3: 'Glass display cabinet', 4: 'Interactive display on a stand', 5: 'Lecturer desk', 15: '8-seat meeting table', 17: 'Wall shelf', 18: 'Tea and coffee counter', 20: 'Bean bag', 27: 'Two-seat seminar desk', 28: 'Lectern', 29: 'Lift doors', 30: 'Brand display wall: backlit board shelves, 65-inch TV', 31: 'Laser cutter on cabinet', 35: 'Petal table cluster: 4 separable tables, 4 chairs', 39: 'Wall-mounted whiteboard', 44: 'Low component cabinet', 45: 'Qualcomm × Arduino Innovation Lab entrance sign', 46: 'Double-sided digital kiosk', 47: '6-seat team table with power and USB', 51: 'Lounge armchair', 52: 'Small round table', 56: 'Felt acoustic panel', 62: 'Wall art', 63: 'Rug', 64: 'Robot test zone floor marking', 65: 'Rubber robot test mat, rolled', 66: 'Wall-mounted 65-inch TV', 67: 'Tall bookshelf', 68: 'Low bookshelf', 69: 'Round armchair, green', 70: 'Round armchair, grey', 72: 'Tools wall: pegboard, drawer cabinets, FDM and resin 3D printers', 73: 'Single workspace alcove with monitor', 74: 'Arduino circuit wall: teal panel, pegboard, whiteboard', 75: 'Two-seat workspace alcove, Qualcomm sign', 76: '11 m LED cove light along the display wall', 77: 'LED cove light with Qualcomm sign', 78: 'White column cladding with teal stripes', 79: 'AI compute row of workstations'};
+const TYPE_NAME = {2: 'Co-working counter, 6 stools', 3: 'Glass display cabinet', 4: 'Interactive display on a stand', 5: 'Lecturer desk', 15: '8-seat meeting table', 17: 'Wall shelf', 18: 'Tea and coffee counter', 20: 'Bean bag', 27: 'Two-seat seminar desk', 28: 'Lectern', 29: 'Lift doors', 30: 'Brand display wall: backlit board shelves, 65-inch TV', 31: 'Laser cutter on cabinet', 35: 'Petal table cluster: 4 separable tables, 4 chairs', 39: 'Wall-mounted whiteboard', 44: 'Low component cabinet', 45: 'Qualcomm × Arduino Innovation Lab entrance sign', 46: 'Double-sided digital kiosk', 47: '6-seat team table with power and USB', 51: 'Lounge armchair', 52: 'Small round table', 56: 'Felt acoustic panel', 62: 'Wall art', 63: 'Rug', 64: 'Robot test zone floor marking', 65: 'Rubber robot test mat, rolled', 66: 'Wall-mounted 65-inch TV', 67: 'Tall bookshelf', 68: 'Low bookshelf', 69: 'Round armchair, green', 70: 'Round armchair, grey', 72: 'Tools wall: pegboards, safety signs, FDM and resin 3D printers', 73: 'Single workspace alcove with monitor', 74: 'Arduino circuit wall: teal circuit panel, whiteboard, Smart Car Robot cabinet', 75: 'Workspace alcove and Arduino Innovation Lab bay, Qualcomm sign', 76: '11 m LED cove light along the display wall', 77: 'LED cove light with Qualcomm sign', 78: 'White column cladding with teal stripes', 79: 'AI compute row of workstations'};
 if (window.LabPCs) Object.assign(TYPE_NAME, LabPCs.NAMES); /* Mac Studio, ASUS Ascent GX10, Mac mini, Workstation PC */
 const NO_COLLIDE = new Set([39, 45, 56, 62, 63, 64, 65, 66, 76, 77]);
 
@@ -170,12 +170,13 @@ function onLoad(root) {
 /* ---------- seats, computers and screens, found in the geometry ---------- */
 /* every office chair shares one seat (a 47 cm disc at 0.47 m); its backrest gives the facing.
    A chair within 1.1 m of a monitor is a computer seat. */
-const SEATS = [], MONITORS = [], FLOORS = [];
+const SEATS = [], MONITORS = [], FLOORS = [], TOPS = [];
 function findSeats(root) {
   const seatM = [], backM = [], bb = new T.Box3(), sz = new T.Vector3();
   root.traverse(o => {
     if (!o.isMesh) return; bb.setFromObject(o); bb.getSize(sz);
     const cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2, wide = Math.max(sz.x, sz.z);
+    if (o.userData.type !== undefined && bb.max.y > 0.68 && bb.max.y < 0.82 && sz.y < 0.09 && sz.x * sz.z > 0.06) TOPS.push(o); /* table and desk tops, for pulling a chair out */
     if (Math.abs(bb.min.y - 0.435) < 0.02 && Math.abs(bb.max.y - 0.505) < 0.02 && sz.x > 0.4 && sz.x < 0.7 && sz.z > 0.4 && sz.z < 0.7) seatM.push({ x: cx, z: cz, y: bb.max.y, mesh: o, unit: petalUnit(o) });
     else if (Math.abs(bb.min.y - 0.62) < 0.035 && Math.abs(bb.max.y - 1.02) < 0.035 && wide < 0.7) backM.push([cx, cz]);
     else if (o.material && o.material.isMeshBasicMaterial && o.material.map && cy > 0.9 && cy < 1.3 && sz.y > 0.25 && sz.y < 0.45 && wide > 0.45 && wide < 0.7) MONITORS.push([cx, cz, o.userData.machine, o]);
@@ -200,12 +201,26 @@ function nearSeat() {
   SEATS.forEach(s => { const d = Math.hypot(P.x - s.x, P.z - s.z); if (!s.npc && d < bd && inView(s.x, s.z)) { bd = d; best = s; } });
   if (best) best.d = bd; return best;
 }
+/* chairs are tucked under their tables: sitting pulls the chair out until it clears the top, standing pushes it back */
+const _rc = new T.Raycaster(), _dn = new T.Vector3(0, -1, 0);
+function chairPull(s) {
+  const bx = Math.sin(s.face), bz = Math.cos(s.face); _rc.far = 0.8;
+  for (let t = 0; t <= 0.9; t += 0.02) { _rc.set(new T.Vector3(s.x + bx * t, 1.4, s.z + bz * t), _dn); if (!_rc.intersectObjects(TOPS, false).length) return t < 0.03 ? 0 : t + 0.14; }
+  return 0;
+}
+function moveChair(s, d) {
+  const bx = Math.sin(s.face) * d, bz = Math.cos(s.face) * d, ch = s.mesh.parent;
+  if (s.unit) { const u = s.unit, wp = u.getWorldPosition(new T.Vector3()); wp.x += bx; wp.z += bz; u.parent.worldToLocal(wp); const dl = wp.sub(u.position); u.position.add(dl); if (u.userData.p0) u.userData.p0.add(dl); u.updateMatrixWorld(true); }
+  else if (ch && window.LabMerge && LabMerge.shift) { const list = []; ch.traverse(o => { if (o.isMesh) list.push(o); }); LabMerge.shift(list, bx, 0, bz); ch.position.x += bx; ch.position.z += bz; ch.updateMatrixWorld(true); }
+  s.x += bx; s.z += bz; R.shadowMap.needsUpdate = true;
+}
 function sitDown(s) {
+  const pd = chairPull(s); if (pd > 0) { moveChair(s, pd); s.pulled = pd; }
   S.seat = s; S.standFrom = { x: P.x, z: P.z }; S.sitK = S.sitK || 0; P.vx = P.vz = 0; P.face = s.face; P.yaw = s.face; P.pitch = -0.12; S.near = null; S.seatNear = null; S.sitMoveT = 0;
   toast(s.pc ? (s.machine ? 'Seated at the ' + s.machine : 'Seated at a computer') : 'Seated', s.pc ? (TOUCH ? 'Tap Use to log in. Move to stand up.' : 'Press E to use the computer. Move to stand up.') : (TOUCH ? 'Move the joystick to stand up.' : 'Press E or move to stand up.'), 2600);
   promptTick(); if (window.Interact) Interact.onSit(s);
 }
-function standUp() { if (!S.seat) return; const s = S.seat; S.seat = null; P.x = S.standFrom.x; P.z = S.standFrom.z; P.vx = P.vz = 0; promptTick(); if (window.Interact) Interact.onStand(s); }
+function standUp() { if (!S.seat) return; const s = S.seat; S.seat = null; if (s.pulled) { moveChair(s, -s.pulled); s.pulled = 0; } P.x = S.standFrom.x; P.z = S.standFrom.z; P.vx = P.vz = 0; promptTick(); if (window.Interact) Interact.onStand(s); }
 
 /* big screens play a slideshow of the lab renders and the Hanoi reference photos */
 let slideTex = null;
@@ -354,7 +369,7 @@ function addShelves() {
 }
 
 /* 3D printers on the tools wall: prints grow layer by layer on the bed */
-const PRINT = { fdm: { x: 2.15, y: 0.835, z: -2.01, s: null }, resin: { x: 2.15, y: 0.81, z: -1.51, s: null } };
+const PRINT = { fdm: { x: 2.15, y: 0.835, z: -2.01, s: null }, resin: { x: 2.15, y: 0.865, z: -1.51, s: null } };
 function printShape(kind, mat) {
   const g = new T.Group(), add = (geo, x, y, z, rx, ry) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; g.add(m); return m; };
   if (kind === 'chassis') { add(new T.BoxGeometry(0.15, 0.01, 0.09), 0, 0.005, 0); [[-0.045, 0.034], [0.045, 0.034], [-0.045, -0.034], [0.045, -0.034]].forEach(([x, z]) => add(new T.BoxGeometry(0.03, 0.025, 0.008), x, 0.0225, z)); add(new T.BoxGeometry(0.05, 0.02, 0.04), 0, 0.02, 0); }
@@ -391,9 +406,9 @@ function tintPrinters(root) {
   root.traverse(o => {
     if (!o.isMesh || o.userData.type !== 72 || !o.material || !o.material.color) return;
     bb.setFromObject(o); bb.getSize(sz); const hex = o.material.color.getHexString();
-    const body = bb.min.y > 0.75 && bb.max.y < 1.3 && sz.x > 0.3 && sz.x < 0.5 && sz.y > 0.3 && sz.z > 0.3 && sz.z < 0.55, glass = hex === '587a89';
+    const body = bb.min.y > 0.75 && bb.max.y < 1.3 && sz.x > 0.3 && sz.x < 0.5 && sz.y > 0.3 && sz.z > 0.3 && sz.z < 0.55, smoke = o.material.name === 'printerSmoke', glass = hex === '587a89' || smoke;
     if (!body && !glass) return;
-    o.material = o.material.clone(); Object.assign(o.material, { transparent: true, opacity: glass ? 0.12 : 0.62, depthWrite: false }); o.renderOrder = 2;
+    o.material = o.material.clone(); Object.assign(o.material, { transparent: true, opacity: smoke ? 0.35 : glass ? 0.12 : 0.62, depthWrite: false }); o.renderOrder = 2;
   });
 }
 function addPrinters(root) {
@@ -1114,5 +1129,5 @@ const API = { T, scene, cam, R, P, S, SET, get SAVE() { return SAVE; }, persist,
   get avatar() { return avatar; }, get LabLook() { return window.LabLook; }, get occCanvas() { return occCanvas; }, MB, ZPOLY, ZCOL, FLOORS, saveSet, drawMini,
   walkable: (x, z) => { if (x < -13.2 || x > 13.2 || z < -10.9 || z > 10.3) return false; const k = Math.floor((z - GZ0) / GC) * GW + Math.floor((x - GX0) / GC); return blocked[k] !== 1 && blockedPet[k] !== 1; }, lowPower: () => SET.quality === 'auto' && AUTO.pr < 0.95, DOORWAYS, toggleDoor, Slides, blocked, GX0, GZ0, GC, GW, GH, HUNT, unlock, requestLock, updateHint, standUp, setView, startSelfie };
 /* test hooks (read-only helpers for automated checks) */
-if (/[?&]debug\b/.test(location.search)) window.__sim = { Slides, DOORS, DOORWAYS, toggleDoor, doorBlocked, topAt, HUNT, huntItems, coach, SAVE, openSpecs, nearest, inView, pickMeshes, occWall, blocked, camBlock, camWall, GW, GH, GX0, GZ0, GC, P, S, SET, STATIONS, SEATS, MONITORS, PROPS, CLUSTERS, PRINT, interact, promptTick, nearSeat, nearProp, choice, startDrive, stopDrive, startSelfie, stopSelfie, showCar3D, petalTick, printTick, lightTick, get car3d() { return car3d; }, R, scene, cam, setView, hits, camHit, get avatar() { return avatar; }, frame(dt = 0.016) { step(dt); avatar.updateMatrixWorld(true); place(dt, performance.now()); R.render(scene, cam); } }; /* play.html?debug only */
+if (/[?&]debug\b/.test(location.search)) window.__sim = { Slides, DOORS, DOORWAYS, toggleDoor, doorBlocked, topAt, HUNT, huntItems, coach, SAVE, openSpecs, nearest, inView, pickMeshes, occWall, blocked, camBlock, camWall, GW, GH, GX0, GZ0, GC, P, S, SET, STATIONS, SEATS, MONITORS, TOPS, chairPull, sitDown, standUp, PROPS, CLUSTERS, PRINT, interact, promptTick, nearSeat, nearProp, choice, startDrive, stopDrive, startSelfie, stopSelfie, showCar3D, petalTick, printTick, lightTick, get car3d() { return car3d; }, R, scene, cam, setView, hits, camHit, get avatar() { return avatar; }, frame(dt = 0.016) { step(dt); avatar.updateMatrixWorld(true); place(dt, performance.now()); R.render(scene, cam); } }; /* play.html?debug only */
 })();
