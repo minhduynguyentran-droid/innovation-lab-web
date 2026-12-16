@@ -13,6 +13,8 @@ APP_ID="d33fbr4snj8doh"                                     # Amplify app id (fr
 BRANCH="main"                                               # Amplify branch
 REGION="${AWS_REGION:-us-east-1}"                           # region of the Amplify app
 ROLE_NAME="github-innovation-lab-deploy"
+# GitHub may name the repo in its sign-in token with ID numbers (owner@OWNER_ID/repo@REPO_ID), so allow both forms.
+REPO_IDS=$(curl -fsSL "https://api.github.com/repos/${GITHUB_REPO}" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["owner"]["login"]+"@"+str(d["owner"]["id"])+"/"+d["name"]+"@"+str(d["id"]))')
 
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 PROVIDER_ARN="arn:aws:iam::${ACCOUNT}:oidc-provider/token.actions.githubusercontent.com"
@@ -40,7 +42,9 @@ TRUST=$(cat <<JSON
       "StringEquals": { "token.actions.githubusercontent.com:aud": "sts.amazonaws.com" },
       "StringLike": { "token.actions.githubusercontent.com:sub": [
         "repo:${GITHUB_REPO}:environment:production",
-        "repo:${GITHUB_REPO}:ref:refs/heads/${BRANCH}"
+        "repo:${GITHUB_REPO}:ref:refs/heads/${BRANCH}",
+        "repo:${REPO_IDS}:environment:production",
+        "repo:${REPO_IDS}:ref:refs/heads/${BRANCH}"
       ] }
     }
   }]
