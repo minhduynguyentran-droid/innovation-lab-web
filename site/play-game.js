@@ -7,11 +7,9 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Arr
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- parts ---------- */
-const LASER_SVG = '<svg viewBox="0 0 64 64" fill="none" stroke="#13246B" stroke-width="3" stroke-linecap="round"><rect x="8" y="22" width="48" height="26" rx="5"/><path d="M32 8v22M24 16l8 8 8-8" stroke="#19A7AC"/><path d="M14 48h36"/></svg>';
 const CHASSIS = {
   fdm:   { n: '3D-printed frame', sub: 'FDM · Elegoo Centauri Carbon 2', img: 'photos/fdm.jpg', speed: 6, tough: 8, color: '#19A7AC', d: 'Strong and quick to print. Survives bumps.' },
-  resin: { n: 'Fine-detail frame', sub: 'Resin · Elegoo Saturn 4 Ultra 16K', img: 'photos/resin.jpg', speed: 8, tough: 4, color: '#7C8CF8', d: 'Light and precise, but brittle on rough ground.' },
-  laser: { n: 'Laser-cut acrylic frame', sub: 'Laser cutter on the tools wall', svg: LASER_SVG, speed: 7, tough: 6, color: '#E0607E', d: 'Flat, rigid and fast to make.' }
+  resin: { n: 'Fine-detail frame', sub: 'Resin · Elegoo Saturn 4 Ultra 16K', img: 'photos/resin.jpg', speed: 8, tough: 4, color: '#7C8CF8', d: 'Light and precise, but brittle on rough ground.' }
 };
 const BRAINS = {
   ventuno: { n: 'VENTUNO Q', sub: 'Dragonwing IQ8 + STM32H5', img: 'photos/ventuno.jpg', tex: 'tex/ventuno.jpg', ai: 10, ctl: 7, cpu: 10, wifi: 1, pw: 'psu65', d: 'Most powerful edge AI board in the lab. Needs the 65 W supply.' },
@@ -136,7 +134,7 @@ const partCard = (id, p, kind, on, tag) => `<button class="part ${on ? 'on' : ''
 function render() {
   $$('#gsteps button').forEach((b, i) => { b.classList.toggle('on', i === step); b.classList.toggle('ok', i < step); b.disabled = i > maxStep; b.style.opacity = i > maxStep ? .4 : 1; });
   const V = validate(); let h = '', mid = '';
-  if (step === 0) h = `<h3>Choose a <b>chassis</b></h3><p>Every frame in the lab starts on a printer or the laser cutter. It sets how fast and how tough your car is.</p><div class="parts">${Object.entries(CHASSIS).map(([k, p]) => partCard(k, p, 'chassis', B.chassis === k)).join('')}</div>`;
+  if (step === 0) h = `<h3>Choose a <b>chassis</b></h3><p>Every frame in the lab starts on one of the two 3D printers. It sets how fast and how tough your car is.</p><div class="parts">${Object.entries(CHASSIS).map(([k, p]) => partCard(k, p, 'chassis', B.chassis === k)).join('')}</div>`;
   else if (step === 1) h = `<h3>Pick the <b>brain</b></h3><p>Boards with Linux can run vision AI. Classic boards give fast, simple control. Compute points limit how much software you can run later.</p><div class="parts">${Object.entries(BRAINS).map(([k, p]) => partCard(k, p, 'brain', B.brain === k, p.ai >= 6 ? 'AI ' + p.ai : '')).join('')}</div>`;
   else if (step === 2) h = `<h3>Match the <b>power</b></h3><p>Q boards draw more current than classic boards. A weak supply causes a brownout in the middle of a run.</p><div class="parts">${Object.entries(POWER).map(([k, p]) => partCard(k, p, 'power', B.power === k)).join('')}</div>`;
   else if (step === 3) h = `<h3>Add <b>sensors and modules</b></h3><p>Choose up to ${MAX_SLOTS}. Modulinos plug into one Qwiic chain. The camera needs a Linux board, and the UNO Q needs the USB-C Hub to power it.</p><div class="budget">${Array.from({ length: MAX_SLOTS }, (_, i) => `<i class="${i < B.mods.length ? 'f' : ''}"></i>`).join('')}</div><div class="parts">${Object.entries(MODS).map(([k, p]) => partCard(k, p, 'mod', B.mods.includes(k), p.kind === 'q' ? 'Qwiic' : p.kind === 'u' ? 'USB' : 'Hub')).join('')}</div>`;

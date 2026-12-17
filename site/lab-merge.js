@@ -10,8 +10,8 @@ function matKey(m) {
   return [m.type, c(m.color), c(m.emissive), m.emissiveIntensity, m.roughness, m.metalness, m.map ? m.map.uuid : '', m.emissiveMap ? m.emissiveMap.uuid : '', m.normalMap ? m.normalMap.uuid : '',
     m.transparent, m.opacity, m.side, m.alphaTest, m.vertexColors, m.depthWrite, m.polygonOffset, m.alphaMap ? m.alphaMap.uuid : '', m.flatShading].join('|');
 }
-/* clear acrylic (showcase covers, the laser cutter lid) lets the light through: no dark box shadows under it */
-const NO_SHADOW = /^(showcaseAcrylic|laserLid)/;
+/* clear acrylic (the showcase covers) lets the light through: no dark box shadows under it */
+const NO_SHADOW = /^showcaseAcrylic/;
 function merge(root, keep, parent) {
   const T = THREE; root.updateMatrixWorld(true);
   const inv = parent ? new T.Matrix4().copy(parent.matrixWorld).invert() : null, tmp = new T.Matrix4();
@@ -61,7 +61,7 @@ function merge(root, keep, parent) {
 /* The floor model is served as three text parts (lab.1.json to lab.3.json) because CDNs such as Amplify and CloudFront
    only compress files under 10 MB: in one 13.6 MB file it would travel uncompressed. The parts download in parallel,
    are joined and parsed as one glTF. onProgress(0..1) counts real bytes received. Falls back to lab.json if parts are missing. */
-const PARTS = ['lab.1.json', 'lab.2.json', 'lab.3.json'], RAW = 14784008;
+const PARTS = ['lab.1.json', 'lab.2.json', 'lab.3.json'], RAW = 14419071;
 /* the wall art sits flush with the wall, so frame and wall flicker into each other: lift it 3 cm into the room */
 function fixScene(sc) {
   sc.updateMatrixWorld(true); const arts = [];

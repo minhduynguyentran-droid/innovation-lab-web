@@ -457,7 +457,7 @@ function ambient(n, dt) {
 const REACT = {
   build: { g: 'clap', lines: ['Nice build!', 'That works!', 'Great job!'] }, print: { g: 'clap', lines: ['That came out well!', 'Nice print!'] },
   coffee: { g: 'thumb', lines: ['Enjoy the coffee!', 'Careful, it is hot.'] }, badge: { g: 'thumb', lines: ['Well done!', 'Nice one!'] },
-  quest: { g: 'cheer', lines: ['Quest done!', 'You are a natural.'] }, tag: { g: 'thumb', lines: ['Nice name tag!', 'Laser cut, very smart.'] }, car: { g: 'clap', lines: ['Fast car!', 'Nice driving!'] }
+  quest: { g: 'cheer', lines: ['Quest done!', 'You are a natural.'] }, tag: { g: 'thumb', lines: ['Nice name tag!', 'Very smart.'] }, car: { g: 'clap', lines: ['Fast car!', 'Nice driving!'] }
 };
 let reactT = 0, pendingEv = null;
 function event(kind) {
@@ -645,7 +645,7 @@ function talking(n, text, nav, reply) {
 }
 function choose(i) { const n = window.NPC && NPC.talking, c = CH[i]; if (!n || !c) return; CH = []; const nav = NPC.panel && NPC.panel.querySelector('.ch'); if (nav) nav.innerHTML = ''; c.f(); }
 /* people point at what they talk about */
-const SPOTS = [[/printer/i, [2.15, 1.0, -1.75]], [/lectern|quiz/i, [10.35, 1.2, -0.9]], [/kiosk|sensor tap/i, [6.9, 1.2, -3.8]], [/coffee/i, [-7.0, 1.0, -10.6]], [/display wall|ventuno|qualcomm/i, [2.4, 1.5, 2.5]], [/workbench|smart car/i, [-2.0, 1.0, 5.5]], [/laser/i, [0.9, 1.0, 7.33]], [/terminal|booking/i, [2.0, 1.2, -2.9]], [/parts cart/i, [-5.6, 0.9, 4.95]], [/maker bench/i, [-4.8, 0.9, -1.75]]];
+const SPOTS = [[/printer/i, [2.15, 1.0, -1.75]], [/lectern|quiz/i, [10.35, 1.2, -0.9]], [/kiosk|sensor tap/i, [6.9, 1.2, -3.8]], [/coffee/i, [-7.0, 1.0, -10.6]], [/display wall|ventuno|qualcomm/i, [2.4, 1.5, 2.5]], [/workbench|smart car/i, [-2.0, 1.0, 5.5]], [/terminal|booking/i, [2.0, 1.2, -2.9]], [/parts cart/i, [-5.6, 0.9, 4.95]], [/maker bench/i, [-4.8, 0.9, -1.75]]];
 function pointAt(text) { for (const [re, p] of SPOTS) if (re.test(text)) return new T.Vector3(p[0], p[1], p[2]); return null; }
 function label(n) {
   if (REQ && REQ.n === n) return (window.Interact && Interact._carry.includes(REQ.id) ? 'Give the ' + pname(REQ.id) + ' to ' : 'Talk to ') + n.name + (window.Interact && Interact._carry.includes(REQ.id) ? '' : ' (needs a hand)');

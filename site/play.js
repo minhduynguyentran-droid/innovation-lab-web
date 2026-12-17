@@ -20,7 +20,7 @@ const ZCOL = { z1a: '#19A7AC', z1b: '#7C8CF8', z2: '#F2A93B', z3: '#E0607E' };
 const ZNAME = { z1a: 'Innovation Lab', z1b: 'Seminar Room', z2: 'Applied Research Room', z3: 'CS Lecturers Room' };
 const inPoly = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if (((zi > z) !== (zj > z)) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
 const zoneAt = (x, z) => { for (const k in ZPOLY) if (inPoly(x, z, ZPOLY[k])) return k; return null; };
-const TYPE_NAME = {2: 'Co-working counter, 6 stools', 3: 'Glass display cabinet', 4: 'Interactive display on a stand', 5: 'Lecturer desk', 15: '8-seat meeting table', 17: 'Wall shelf', 18: 'Tea and coffee counter', 20: 'Bean bag', 27: 'Two-seat seminar desk', 28: 'Lectern', 29: 'Lift doors', 30: 'Brand display wall: backlit board shelves, 65-inch TV', 31: 'Laser cutter on cabinet, with exhaust and CO2 extinguisher', 35: 'Petal table cluster: 4 separable tables, 4 chairs', 39: 'Wall-mounted whiteboard', 44: 'Low component cabinet', 45: 'Qualcomm × Arduino Innovation Lab entrance sign', 46: 'Double-sided digital kiosk', 47: '6-seat team table with power and USB', 51: 'Lounge armchair', 52: 'Small round table', 56: 'Felt acoustic panel', 62: 'Wall art', 63: 'Rug', 64: 'Robot test zone floor marking', 90: 'Student project showcase', 65: 'Rubber robot test mat, rolled', 66: 'Wall-mounted 65-inch TV', 67: 'Tall bookshelf', 68: 'Low bookshelf', 69: 'Round armchair, green', 70: 'Round armchair, grey', 72: 'Tools wall: pegboards, safety signs, FDM and resin 3D printers', 73: 'Single workspace alcove with monitor', 74: 'Arduino circuit wall: teal circuit panel, whiteboard, Smart Car Robot cabinet', 75: 'Workspace alcove and Arduino Innovation Lab bay, Qualcomm sign', 76: '11 m LED cove light along the display wall', 77: 'LED cove light with Qualcomm sign', 78: 'White column cladding with teal stripes', 79: 'AI compute row of workstations'};
+const TYPE_NAME = {2: 'Co-working counter, 6 stools', 3: 'Glass display cabinet', 4: 'Interactive display on a stand', 5: 'Lecturer desk', 15: '8-seat meeting table', 17: 'Wall shelf', 18: 'Tea and coffee counter', 20: 'Bean bag', 27: 'Two-seat seminar desk', 28: 'Lectern', 29: 'Lift doors', 30: 'Brand display wall: backlit board shelves, 65-inch TV', 35: 'Petal table cluster: 4 separable tables, 4 chairs', 39: 'Wall-mounted whiteboard', 44: 'Low component cabinet', 45: 'Qualcomm × Arduino Innovation Lab entrance sign', 46: 'Double-sided digital kiosk', 47: '6-seat team table with power and USB', 51: 'Lounge armchair', 52: 'Small round table', 56: 'Felt acoustic panel', 62: 'Wall art', 63: 'Rug', 64: 'Robot test zone floor marking', 90: 'Student project showcase', 65: 'Rubber robot test mat, rolled', 66: 'Wall-mounted 65-inch TV', 67: 'Tall bookshelf', 68: 'Low bookshelf', 69: 'Round armchair, green', 70: 'Round armchair, grey', 72: 'Tools wall: pegboards, safety signs, FDM and resin 3D printers', 73: 'Single workspace alcove with monitor', 74: 'Arduino circuit wall: teal circuit panel, whiteboard, Smart Car Robot cabinet', 75: 'Workspace alcove and Arduino Innovation Lab bay, Qualcomm sign', 76: '11 m LED cove light along the display wall', 77: 'LED cove light with Qualcomm sign', 78: 'White column cladding with teal stripes', 79: 'AI compute row of workstations'};
 if (window.LabPCs) Object.assign(TYPE_NAME, LabPCs.NAMES); /* Mac Studio, ASUS Ascent GX10, Mac mini, Workstation PC */
 const NO_COLLIDE = new Set([39, 45, 56, 62, 63, 64, 65, 66, 76, 77]);
 
@@ -541,7 +541,7 @@ function showPrints() {
     const g = printShape(q.kind, mat), z = PRINT_SHELF.z[i]; g.position.set(PRINT_SHELF.x, topAt(PRINT_SHELF.x, z) + 0.002, z); g.rotation.y = Math.PI / 2; g.scale.setScalar(1.3); g.userData.printShow = true; scene.add(g); });
 }
 
-/* ---------- small objects made in the lab: coffee cups and laser-cut name tags ---------- */
+/* ---------- small objects made in the lab: coffee cups, and name tags kept from older saves ---------- */
 window.__printShape = (k, m) => printShape(k, m); window.__nameTag = n => nameTag(n); /* for things carried in the hand (play-life.js) */
 function cup(color) { const g = new T.Group(), w = new T.MeshStandardMaterial({ color: new T.Color('#f4f4f2').convertSRGBToLinear(), roughness: 0.4 });
   const body = new T.Mesh(new T.CylinderGeometry(0.04, 0.032, 0.1, 20, 1, true), w); body.position.y = 0.05; const base = new T.Mesh(new T.CircleGeometry(0.032, 20), w); base.rotation.x = -Math.PI / 2; base.position.y = 0.002;
@@ -552,8 +552,8 @@ function nameTag(name) { const c = document.createElement('canvas'); c.width = 5
   const m = new T.Mesh(new T.BoxGeometry(0.16, 0.004, 0.0625), [wood, wood, new T.MeshStandardMaterial({ map: t, roughness: 0.7 }), wood, wood, wood]); return m; }
 
 /* ---------- lab games and machines: props in every room ---------- */
-const LASER = { x: 0.9, z: 7.33 }, COUNTER = { x0: -7.85, x1: -6.2, z: -10.55 }, AI_ROW = { M1: [-7.028, 3.9375], D: [0.2606, -0.9654], N: [0.9654, 0.2606] };
-let funTag = null; const cups = [];
+const COUNTER = { x0: -7.85, x1: -6.2, z: -10.55 }, AI_ROW = { M1: [-7.028, 3.9375], D: [0.2606, -0.9654], N: [0.9654, 0.2606] };
+const cups = [];
 function openSpecs(id) { if (!window.Fun) return; freeze(); Fun.specs(id, { race: () => openRace(), onClose: unfreeze }); }
 function openRace(back) { if (!window.Fun) return; freeze(); Fun.race({ onResult: st => gameResult('race', st), onClose: back || unfreeze }); }
 function unfreeze() { S.modal = false; updateHint(); promptTick(); }
@@ -563,11 +563,6 @@ function addGames() {
   /* AI compute row and the Qualcomm alcove: the machines and Model Match */
   { const f = at(...rowAt(2.5, 1.55)); PROPS.push({ x: f[0], z: f[1], r: 1.2, btn: 'Look', label: () => 'Compare the AI computers', act() { openSpecs('pc'); } }); }
   { const f = at(-2.37, -1.05); PROPS.push({ x: f[0], z: f[1], r: 1.1, btn: 'Look', label: () => 'Inspect: Mac Studio and ASUS Ascent GX10', act() { openSpecs('gx10'); } }); }
-  /* laser cutter: cut a name tag, then collect it from the bed */
-  { const f = at(LASER.x, 6.55); PROPS.push({ x: f[0], z: f[1], r: 1.3, get btn() { return funTag ? 'Take' : 'Cut'; },
-    label: () => funTag ? 'Collect your name tag' : 'Laser-cut a name tag',
-    act() { if (funTag) { const nm = funTag.userData.name || 'Visitor'; scene.remove(funTag); funTag = null; SAVE.tags = (SAVE.tags || 0) + 1; persist(); const inHand = window.Interact && Interact.pickUp('x:tag:' + nm, true); toast('Name tag collected', inHand ? 'In your hand now. ' + (TOUCH ? 'Drop' : 'Q') + ' puts it down.' : 'Made on the laser cutter.', 2400); if (window.Life) Life.event('tag'); renderObjectives(); renderBadges(); return; }
-      if (!window.Fun) return; freeze(); Fun.laser({ onResult(name) { funTag = nameTag(name); funTag.userData.name = String(name).slice(0, 24); funTag.position.set(LASER.x, topAt(LASER.x, LASER.z, 1.5) + 0.003, LASER.z); funTag.rotation.y = Math.PI + 0.2; /* the engraving reads from the front of the cutter */ scene.add(funTag); SAVE.made = true; persist(); renderObjectives(); }, onClose: unfreeze }); } }); }
   /* Seminar Room lectern: Edge AI Quiz */
   { const f = at(9.7, -0.9); PROPS.push({ x: f[0], z: f[1], r: 1.3, btn: 'Quiz', label: () => 'Run the Edge AI Quiz from the lectern', act() { if (!window.Fun) return; freeze(); Fun.quiz({ onResult: st => gameResult('quiz', st), onClose: unfreeze }); } }); }
   /* Applied Research kiosk: Sensor Tap */
@@ -944,7 +939,7 @@ function renderObjectives() {
     ['Complete both lab challenges', 'Wire It Up ' + (SAVE.mini.wire || 0) + '★ · Edge AI Trainer ' + (SAVE.mini.ai || 0) + '★', SAVE.mini.wire >= 1 && SAVE.mini.ai >= 1],
     ['Play the room games', ['race', 'quiz', 'tap'].filter(k => SAVE.mini[k] >= 1).length + ' of 3: Model Match, Edge AI Quiz, Sensor Tap', ['race', 'quiz', 'tap'].every(k => SAVE.mini[k] >= 1)],
     ['Find the lost Modulinos', (SAVE.hunt || []).length + ' of ' + HUNT.length + ' found', (SAVE.hunt || []).length >= HUNT.length],
-    ['Make something', 'Collect a 3D print or a laser-cut name tag', !!SAVE.made && ((SAVE.prints || []).length > 0 || SAVE.tags > 0)]
+    ['Make something', 'Collect a 3D print from the printers', !!SAVE.made && ((SAVE.prints || []).length > 0 || SAVE.tags > 0)]
   ].concat(window.Interact && Interact.goals ? Interact.goals() : []);
   const html = goals.map(g => `<li class="${g[2] ? 'done' : ''}"><i>${g[2] ? '✓' : ''}</i><div>${g[0]}<small>${g[1]}</small></div></li>`).join('');
   $('#objL').innerHTML = html; $('#pGoals').innerHTML = html;

@@ -5,7 +5,6 @@
    Fun.quiz(cb)        Edge AI Quiz (Seminar Room lectern)
    Fun.reflex(cb)      Sensor Tap: read the Modulino that lights up (Applied Research kiosk)
    Fun.coffee(cb)      Coffee break (Lecturers Room counter)
-   Fun.laser(cb)       Laser-cut a name tag (laser cutter)
    Every callback object may carry onResult(value) and onClose(). Esc or × closes. */
 (function () {
 'use strict';
@@ -81,7 +80,7 @@ const QUIZ = [
   ['What makes a good training set?', ['Labelled examples that match real conditions', 'As few photos as possible', 'Only photos taken in perfect light'], 0, 'Collect data where the model will actually run.'],
   ['How does the FDM printer build a part?', ['Melts plastic filament layer by layer', 'Cuts it from a block', 'Cures liquid resin with UV light'], 0, 'The resin printer is the one that cures liquid resin with UV light.'],
   ['Which machine suits 4K video editing and MLX best?', ['Mac Studio', 'ASUS Ascent GX10', 'UNO Q'], 0, 'Its M5 Max has a 40-core GPU and 614 GB/s of memory bandwidth.'],
-  ['What is the safe rule for the laser cutter?', ['Never leave it running unattended', 'Open the lid while cutting', 'Cut PVC for best results'], 0, 'Stay with the cutter while it runs, and never cut PVC: its fumes are toxic.'],
+  ['What is the safe rule for the 3D printers?', ['Never leave a print running unattended', 'Pull the part off while the nozzle is hot', 'Touch uncured resin to check it'], 0, 'Check on a print while it runs, let parts cool before removing them, and wear gloves with resin.'],
   ['The UNO Q\'s pins use which logic level?', ['3.3 V', '12 V', '230 V'], 0, 'Feeding 5 V into a 3.3 V pin can damage it.']
 ];
 function quiz(cb) {
@@ -142,27 +141,5 @@ function coffee(cb) {
   cur.cleanup = () => cancelAnimationFrame(raf); loop();
 }
 
-/* ---------- Laser-cut a name tag ---------- */
-function laser(cb) {
-  open('Laser <b>cutter</b>', 'Cut a plywood name tag', keyLine('Type a name, then press Enter or Cut · Esc to close', 'Type a name, then tap Cut · × to close'), cb);
-  $('#funB').innerHTML = `<div class="lz"><div class="lz-in"><input id="lzN" maxlength="14" placeholder="Your name" autocomplete="off"><button class="btn btn-p" id="lzGo">Cut</button></div><canvas id="lzC" width="640" height="300"></canvas><p class="pp-hint" id="lzH">3 mm plywood. The laser engraves your name, then cuts the outline. Stay with the cutter while it runs.</p></div>`;
-  const cv = $('#lzC'), x = cv.getContext('2d'); let raf = 0, busy = false;
-  const tag = (name, t) => { x.fillStyle = '#2b2f36'; x.fillRect(0, 0, 640, 300); x.strokeStyle = 'rgba(255,255,255,.06)'; for (let i = 0; i < 640; i += 20) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 300); x.stroke(); }
-    x.fillStyle = '#d9b98c'; x.fillRect(70, 60, 500, 180); x.fillStyle = 'rgba(120,80,40,.12)'; for (let i = 0; i < 16; i++) x.fillRect(70, 66 + i * 11, 500, 2);
-    x.font = '700 64px Barlow, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; const w = Math.min(380, x.measureText(name || ' ').width);
-    const eng = Math.min(1, t / .6); x.save(); x.beginPath(); x.rect(140, 70, (w + 40) * eng, 160); x.clip(); x.fillStyle = '#5a3a1e'; x.fillText(name, 330, 150, 380); x.restore();
-    const ring = Math.max(0, (t - .6) / .4); x.strokeStyle = '#3b2410'; x.lineWidth = 3; x.beginPath(); x.arc(110, 150, 16, 0, Math.PI * 2 * ring); x.stroke();
-    x.beginPath(); const per = 2 * (500 + 180), L = per * ring; let left = L; const seg = [[70, 60, 570, 60], [570, 60, 570, 240], [570, 240, 70, 240], [70, 240, 70, 60]]; x.moveTo(70, 60); let hx = 70, hy = 60;
-    for (const s of seg) { const sl = Math.hypot(s[2] - s[0], s[3] - s[1]); if (left <= 0) break; const f = Math.min(1, left / sl); hx = s[0] + (s[2] - s[0]) * f; hy = s[1] + (s[3] - s[1]) * f; x.lineTo(hx, hy); left -= sl; } x.stroke();
-    if (t > 0 && t < 1) { const lx = t < .6 ? 140 + (w + 40) * eng : hx, ly = t < .6 ? 150 + Math.sin(t * 90) * 30 : hy; const g = x.createRadialGradient(lx, ly, 0, lx, ly, 22); g.addColorStop(0, 'rgba(255,90,40,1)'); g.addColorStop(1, 'rgba(255,90,40,0)'); x.fillStyle = g; x.beginPath(); x.arc(lx, ly, 22, 0, 7); x.fill(); } };
-  tag('', 0);
-  const go = () => { if (busy) return; const name = ($('#lzN').value || '').trim() || 'Visitor'; busy = true; $('#lzN').disabled = true; $('#lzGo').disabled = true; $('#lzH').textContent = 'Cutting...'; const t0 = performance.now();
-    const step = now => { const t = Math.min(1, (now - t0) / 4200); tag(name, t); if (t < 1) raf = requestAnimationFrame(step);
-      else { $('#lzH').innerHTML = `<b>Done.</b> Your tag is on the cutter bed: collect it in the lab.`; $('#lzGo').textContent = 'Done'; $('#lzGo').disabled = false; $('#lzGo').onclick = () => close(); result(cb, name); } };
-    raf = requestAnimationFrame(step); };
-  $('#lzGo').onclick = go; $('#lzN').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') go(); if (e.key === 'Escape') close(); });
-  cur.cleanup = () => cancelAnimationFrame(raf); if (!TOUCH) later(() => $('#lzN') && $('#lzN').focus(), 50);
-}
-
-window.Fun = { specs, race, quiz, reflex, coffee, laser, close: () => close(), isOpen: () => !$('#fun').classList.contains('hide') };
+window.Fun = { specs, race, quiz, reflex, coffee, close: () => close(), isOpen: () => !$('#fun').classList.contains('hide') };
 })();
