@@ -329,7 +329,7 @@ if (/[?&]debug\b/.test(location.search)) Object.assign(window.MiniGames, { _wire
 /* =====================================================================
    LAB OS: the computer desktop
    ===================================================================== */
-const PHOTOS = [['renders/2_lab_aerial.jpg', 'The Innovation Lab from above (design visualisation)'], ['renders/7_display_wall.jpg', 'Brand display wall (design visualisation)'], ['renders/10_group_tables.jpg', 'Petal table clusters (design visualisation)'], ['renders/6_tools_wall.jpg', 'Tools wall and 3D printers (design visualisation)'], ['photos-hanoi/hn6.jpg', 'Design reference: the lab at Swinburne Innovation Centre Hanoi'], ['photos-hanoi/hn1.jpg', 'Design reference: Hanoi display wall and tools wall'], ['photos-hanoi/hn2.jpg', 'Design reference: Hanoi Qualcomm alcove'], ['photos-hanoi/hn7.jpg', 'Design reference: Hanoi circuit wall']];
+const PHOTOS = [['renders/2_lab_aerial.jpg', 'The Innovation Lab from above (design visualisation)'], ['renders/7_display_wall.jpg', 'Brand display wall (design visualisation)'], ['renders/10_group_tables.jpg', 'Petal table clusters (design visualisation)'], ['renders/6_tools_wall.jpg', 'Tools wall and 3D printers (design visualisation)']];
 let os = null, clockT = 0;
 function osRender() {
   const b = os.best ? os.best() : {};
@@ -340,7 +340,7 @@ function osRender() {
     ${app('car', 'Smart Car Workbench', 'Build and road-test a car', '<img src="photos/m_motor.jpg" alt="">', b.car)}
     ${app('race', 'Model Match', 'Pick the right AI computer', '<img src="renders/pc_gx10.jpg" alt="">', b.race)}
     ${app('about', 'About this computer', os.machine || 'Specs and uses', '<img src="renders/pc_workstation.jpg" alt="">')}
-    ${app('photos', 'Lab photos', 'Renders and the Hanoi reference', '<img src="renders/2_lab_aerial.jpg" alt="">')}
+    ${app('photos', 'Lab photos', 'Renders of the lab', '<img src="renders/2_lab_aerial.jpg" alt="">')}
   </div>`;
 }
 function osClose() { $('#os').classList.add('hide'); clearInterval(clockT); const o = os; os = null; if (o && o.onClose) o.onClose(); }
