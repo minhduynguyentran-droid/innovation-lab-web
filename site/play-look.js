@@ -16,7 +16,7 @@ function prepare(root, R) {
   root.traverse(m => { if (!m.isMesh) return; (Array.isArray(m.material) ? m.material : [m.material]).forEach(q => { if (done.has(q)) return; done.add(q); q.envMapIntensity = .72; if (q.transparent && q.opacity >= .7 && !q.map) { q.transparent = false; q.opacity = 1; q.depthWrite = true; } else if (q.transparent && q.opacity < .7) q.depthWrite = false; if (q.map) q.map.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); if (q.roughness !== undefined && q.metalness < .4 && q.opacity >= .7) q.roughness = Math.max(q.roughness, q.map ? .24 : .3); q.needsUpdate = true; }); });
 }
 /* The ceiling as built at 34 Bach Dang (the planner the renders come from): rooms have an exposed black soffit at 2.8 m with
-   20 cm round ducts along the long side every 3.2 m (short branch stubs every 2.6 m), a red sprinkler main beside each duct,
+   20 cm round spiral ducts along the long side every 3.2 m (a flange at each joint, hung on rods), a red sprinkler main beside each duct,
    square LED panels hung on wires on a 2.4 m grid, and every fifth grid point a red-framed air-conditioning cassette with a downlight.
    The corridor has a plain white ceiling with round downlights. Built from the walkable grid, one draw call per material. */
 function mergeGeos(list) {
@@ -27,10 +27,20 @@ function mergeGeos(list) {
 function buildCeiling(o, w2, H) {
   const { scene, root, occWall, GW, GH, GX0, GZ0, GC, zoneAt } = o, CORR = 2.7, cell = (x, z) => Math.floor((z - GZ0) / GC) * GW + Math.floor((x - GX0) / GC);
   const zone = new Array(GW * GH); for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const k = j * GW + i; if (w2[k]) zone[k] = (zoneAt && zoneAt(GX0 + (i + .5) * GC, GZ0 + (j + .5) * GC)) || 'c'; }
+  /* the corridor is every large open area outside the rooms. Narrow cells outside the room outlines along walls and glass (window strips,
+     column bays, the thickness of the slanted facades) belong to the room ceiling: as corridor they showed as stepped white patches along the glass */
+  { const comp = new Uint8Array(GW * GH), big = new Uint8Array(GW * GH);
+    for (let k = 0; k < GW * GH; k++) { if (zone[k] !== 'c' || occWall[k] || comp[k]) continue; comp[k] = 1; const q = [k], got = [k];
+      while (q.length) { const c = q.pop(), i = c % GW; for (const n of [i > 0 ? c - 1 : -1, i < GW - 1 ? c + 1 : -1, c - GW, c + GW]) if (n >= 0 && n < GW * GH && !comp[n] && zone[n] === 'c' && !occWall[n]) { comp[n] = 1; q.push(n); got.push(n); } }
+      if (got.length >= 400) got.forEach(c => { big[c] = 1; }); }
+    const RR = 5; for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const k = j * GW + i; if (zone[k] !== 'c' || big[k]) continue; let near = false;
+      if (occWall[k]) for (let b = -RR; b <= RR && !near; b++) for (let a = -RR; a <= RR; a++) { const ii = i + a, jj = j + b; if (ii >= 0 && ii < GW && jj >= 0 && jj < GH && big[jj * GW + ii]) { near = true; break; } }
+      if (!near) zone[k] = 'r'; } }
   /* tall things the hanging panels must clear (soffits, cove lights, cladding, tall shelves) */
   const high = new Uint8Array(GW * GH), bb = new T.Box3();
-  root.traverse(m => { if (!m.isMesh || m.userData.kind) return; bb.setFromObject(m); if (bb.max.y < 2.15 || bb.max.y > 3.2 || bb.max.x - bb.min.x > 12 || bb.max.z - bb.min.z > 12) return;
-    for (let z = bb.min.z - .1; z <= bb.max.z + .1; z += GC) for (let x = bb.min.x - .1; x <= bb.max.x + .1; x += GC) { const k = cell(x, z); if (k >= 0 && k < GW * GH) high[k] = 1; } });
+  root.traverse(m => { if (!m.isMesh || (m.userData.kind && m.userData.kind !== 'item')) return; bb.setFromObject(m); if (bb.max.y < 2.15 || bb.max.y > 3.2 || bb.max.x - bb.min.x > 12 || bb.max.z - bb.min.z > 12) return;
+    let e = .1; for (let p = m; p; p = p.parent) if (/^it_90_/.test(p.name || '')) { e = .6; break; } /* the showcase sign and spot track keep the space above them clear */
+    for (let z = bb.min.z - e; z <= bb.max.z + e; z += GC) for (let x = bb.min.x - e; x <= bb.max.x + e; x += GC) { const k = cell(x, z); if (k >= 0 && k < GW * GH) high[k] = 1; } });
   /* soffit planes: run-length strips of 2 x 2 cells, black over rooms, white over the corridor */
   const strips = (want, y) => { const P = [], I = [], S = 2; for (let j = 0; j < GH - S; j += S) { let run = -1; for (let i = 0; i <= GW; i += S) { const z = i < GW ? zone[j * GW + i] : null, on = !!z && want(z); if (on && run < 0) run = i; if (!on && run >= 0) { const x0 = GX0 + run * GC, x1 = GX0 + i * GC, z0 = GZ0 + j * GC, z1 = z0 + S * GC, b = P.length / 3; P.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1); I.push(b, b + 1, b + 2, b, b + 2, b + 3); run = -1; } } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(P.map((v, i) => i % 3 === 1 ? -1 : 0), 3)); g.setIndex(I); return g; };
@@ -39,20 +49,22 @@ function buildCeiling(o, w2, H) {
   const corr = new T.Mesh(strips(z => z === 'c', CORR), white); corr.name = 'ceilingCorridor'; scene.add(corr);
   const duct = new T.MeshStandardMaterial({ color: lin('#1c1d20'), roughness: .35, metalness: .2, envMapIntensity: 1.2 }), pipe = new T.MeshStandardMaterial({ color: lin('#a8231f'), roughness: .5 });
   const fr = new T.MeshStandardMaterial({ color: lin('#e8e6e2'), roughness: .6 }), redf = new T.MeshStandardMaterial({ color: lin('#b3262a'), roughness: .6 }), grille = new T.MeshStandardMaterial({ color: lin('#2a2a2c'), roughness: .8 });
-  const ductG = [], pipeG = [], tube = (list, x0, z0, x1, z1, r, y) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < .2) return; const g = new T.CylinderGeometry(r, r, L, 16, 1, true); g.rotateZ(Math.PI / 2); g.rotateY(-Math.atan2(z1 - z0, x1 - x0)); g.translate((x0 + x1) / 2, y, (z0 + z1) / 2); list.push(g.toNonIndexed()); };
+  const ductG = [], pipeG = [], tube = (list, x0, z0, x1, z1, r, y, joints) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < .2) return; const ang = -Math.atan2(z1 - z0, x1 - x0);
+    const cyl = (rr, len, cx, cz) => { const g = new T.CylinderGeometry(rr, rr, len, 16, 1, false); g.rotateZ(Math.PI / 2); g.rotateY(ang); g.translate(cx, y, cz); list.push(g.toNonIndexed()); };
+    cyl(r, L, (x0 + x1) / 2, (z0 + z1) / 2);
+    if (joints) { const ux = (x1 - x0) / L, uz = (z1 - z0) / L; /* spiral duct: a flange at every 1.3 m joint, a hanger rod to the soffit at every second one */
+      for (let t = .65, i = 0; t < L - .1; t += 1.3, i++) { cyl(r + .012, .045, x0 + ux * t, z0 + uz * t); if (i % 2 === 0) { const h = new T.CylinderGeometry(.006, .006, joints - y - r, 6, 1, false); h.translate(x0 + ux * t, y + r + (joints - y - r) / 2, z0 + uz * t); list.push(h.toNonIndexed()); } } } };
   /* walk a line and lay a tube along every stretch that stays in the zone and clear of walls and columns */
   const lay = (list, zk, x0, z0, x1, z1, r, y) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / .05); let s = -1;
-    for (let q = 0; q <= n; q++) { const x = x0 + (x1 - x0) * q / n, z = z0 + (z1 - z0) * q / n, k = cell(x, z), ok = q < n && zone[k] === zk && !occWall[k];
-      if (ok && s < 0) s = q; if (!ok && s >= 0) { const a = (s + 6) / n, b = (q - 6) / n; if (b > a) tube(list, x0 + (x1 - x0) * a, z0 + (z1 - z0) * a, x0 + (x1 - x0) * b, z0 + (z1 - z0) * b, r, y); s = -1; } } };
+    for (let q = 0; q <= n; q++) { const x = x0 + (x1 - x0) * q / n, z = z0 + (z1 - z0) * q / n, k = cell(x, z), ok = q < n && zone[k] === zk && !occWall[k] && !high[k]; /* ducts and pipes stop short of soffits, cladding and hanging signs */
+      if (ok && s < 0) s = q; if (!ok && s >= 0) { const a = (s + 6) / n, b = (q - 6) / n; if (b > a) tube(list, x0 + (x1 - x0) * a, z0 + (z1 - z0) * a, x0 + (x1 - x0) * b, z0 + (z1 - z0) * b, r, y, r > .1 ? H : 0); s = -1; } } };
   const panels = [], cassettes = [];
   ['z1a', 'z1b', 'z2', 'z3'].forEach(zk => {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (zone[j * GW + i] === zk) { const x = GX0 + i * GC, z = GZ0 + j * GC; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     if (x1 < x0) return; const W = x1 - x0, D = z1 - z0, along = W >= D, n = Math.max(1, Math.round((along ? D : W) / 3.2)), lines = [];
     for (let i = 0; i < n; i++) { const f = (i + .5) / n;
-      if (along) { const z = z0 + D * f; lines.push(z); lay(ductG, zk, x0, z, x1, z, .2, 2.55); lay(pipeG, zk, x0, z + .6, x1, z + .6, .035, 2.62);
-        for (let x = x0 + .6; x < x1 - .3; x += 2.6) for (const s of [-.18, .18]) lay(ductG, zk, x + s, z - .4, x + s, z + .4, .205, 2.55); }
-      else { const x = x0 + W * f; lines.push(x); lay(ductG, zk, x, z0, x, z1, .2, 2.55); lay(pipeG, zk, x + .6, z0, x + .6, z1, .035, 2.62);
-        for (let z = z0 + .6; z < z1 - .3; z += 2.6) for (const s of [-.18, .18]) lay(ductG, zk, x - .4, z + s, x + .4, z + s, .205, 2.55); } }
+      if (along) { const z = z0 + D * f; lines.push(z); lay(ductG, zk, x0, z, x1, z, .2, 2.55); lay(pipeG, zk, x0, z + .6, x1, z + .6, .035, 2.62); }
+      else { const x = x0 + W * f; lines.push(x); lay(ductG, zk, x, z0, x, z1, .2, 2.55); lay(pipeG, zk, x + .6, z0, x + .6, z1, .035, 2.62); } }
     const clear = (x, z, h) => { for (let a = -h; a <= h; a += .1) for (let b = -h; b <= h; b += .1) { const k = cell(x + a, z + b); if (zone[k] !== zk || occWall[k] || high[k]) return false; } return true; };
     let k = 0;
     for (let x = x0 + 1.2; x < x1 - .5; x += 2.4) for (let z = z0 + 1.2; z < z1 - .5; z += 2.4) {
