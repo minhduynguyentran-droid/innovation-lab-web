@@ -52,15 +52,17 @@ function signTexture(o) {
   const draw = () => { if (++n < 2) return;
     x.save(); if (!t.flipY) { x.translate(0, c.height); x.scale(1, -1); } /* the model's sign UVs read the image upside down */
     x.fillStyle = '#f7f8fa'; x.fillRect(0, 0, c.width, c.height);
-    const qh = 118, qw = qh * qc.width / qc.height, ah = 236, aw = ah * ar.width / ar.height; let px = 110;
-    x.drawImage(qc, px, (c.height - qh) / 2, qw, qh); px += qw + 70;
+    /* the official Qualcomm file carries its clear space as transparent margin: draw only the mark, scaled evenly */
+    const k = qc.naturalWidth / 4313, qs = [523 * k, 523 * k, 3266 * k, 601 * k];
+    const qh = 118, qw = qh * qs[2] / qs[3], ah = 236, aw = ah * ar.width / ar.height; let px = 110;
+    x.drawImage(qc, qs[0], qs[1], qs[2], qs[3], px, (c.height - qh) / 2, qw, qh); px += qw + 70;
     x.fillStyle = '#c4ccd6'; x.fillRect(px, 102, 4, 240); px += 74;
     x.drawImage(ar, px, (c.height - ah) / 2, aw, ah); px += aw + 70;
     x.fillStyle = '#c4ccd6'; x.fillRect(px, 102, 4, 240); px += 74;
     x.fillStyle = '#101a44'; x.textBaseline = 'middle'; x.font = '700 112px Barlow, "Helvetica Neue", Arial, sans-serif';
     x.fillText('INNOVATION', px, 172, c.width - px - 90); x.fillText('LAB', px, 300);
     x.restore(); t.needsUpdate = true; };
-  const go = () => { qc.onload = ar.onload = draw; qc.src = 'img/qc_navy.png'; ar.src = 'img/ard_navy.png'; };
+  const go = () => { qc.onload = ar.onload = draw; qc.src = 'img/qc_blue.png'; ar.src = 'img/ard_teal.png'; };
   if (document.fonts && document.fonts.load) document.fonts.load('700 112px Barlow').then(go, go); else go();
 }
 /* 9. Qualcomm × Arduino showcase (display wall, item 30), from the review of 3 Dec 2026.
@@ -239,8 +241,9 @@ function apply(sc) {
   itemsOf(64).forEach(drop);
   /* 7: Seminar Room front row (the desks nearest the lectern) */
   itemsOf(27).filter(o => bbox(o).min.x > 7.9).forEach(drop);
-  /* entrance sign: the model's texture printed the title over the Arduino logo. It is drawn again from the official navy logo files
-     (img/qc_navy.png, img/ard_navy.png: never redrawn or recoloured), divided by thin rules, with the title beside them */
+  /* entrance sign: the model's texture printed the title over the Arduino logo. It is drawn again from the official full-colour logo
+     files (img/qc_blue.png, img/ard_teal.png: never redrawn or recoloured; in the lab the partner logos keep their original colours),
+     divided by thin rules, with the title beside them */
   itemsOf(45).forEach(g => g.traverse(o => { if (!o.isMesh || !o.material.map) return; const b = bbox(o); if (b.max.x - b.min.x > 1.8 && b.max.y - b.min.y < 0.6) signTexture(o); }));
   /* 8: entrance posts: teal trim instead of hazard stripes */
   itemsOf(45).forEach(g => g.traverse(o => { if (o.isMesh && o.material.map) { const b = bbox(o); if (b.max.y - b.min.y > 2 && b.max.x - b.min.x < 0.15) o.material = teal; } }));
