@@ -68,7 +68,7 @@ function signTexture(o) {
      with a label band that names each storage bay by device group (no quantities: public rule).
    - The alcove shelves were set half into the wall (the board models hung off the shelf edge) and the top row of placards covered the
      header graphic, which the rounded opening also cut off ("ARDUINO CLASSIC", "alcomm"): shelves, side panels and the backlit header are
-     rebuilt inside the niche: header with the logos and a DEMO row, then three lit shelves of display cards.
+     rebuilt inside the niche, following the Hanoi showcase: header with the logos and a DEMO row, then three lit shelves of display cards.
    - The placards were generic graphics: each card now shows a real product photo and name from the approved list (20 products shown).
    - Placeholder blocks on the counter (one clipped through the alcove frames, one sat inside the demo tray) are gone.
    Product photos and logos load from photos/ and img/ (official files, never redrawn or recoloured). */

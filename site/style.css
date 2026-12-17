@@ -471,6 +471,12 @@ body.sub .nav{height:64px;background:rgba(9,17,48,.92);backdrop-filter:blur(16px
 }
 @media(max-width:860px),(pointer:coarse){.chap{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 
+/* Hanoi reference photos (second gallery on home) */
+.gal-ref{background:var(--navy2);border-top:1px solid rgba(159,221,224,.12)}
+.gal-lead{max-width:640px;margin-top:14px;color:var(--wm);font-size:15px;line-height:1.6}
+.gal-ref .shot img{transform:none}
+.gal-ref .shot:hover img{transform:scale(1.04)}
+
 /* AI computers (home page) */
 .ai-hero{margin:0 0 28px;border-radius:20px;overflow:hidden;position:relative}
 .ai-hero img{width:100%;height:clamp(240px,36vw,460px);object-fit:cover;display:block}
