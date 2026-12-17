@@ -500,6 +500,17 @@ const SHOTS = [
   ['renders/9_circuit_wall.jpg', 'The Arduino circuit wall and prototyping area', 'Wall C'], ['renders/4_entrance_from_hallway.jpg', 'The entrance from the corridor', 'Entrance'], ['renders/14_student_showcase.jpg', 'The student project showcase by the windows', 'Showcase'],
   ['renders/petal_top.jpg', 'Petal tables from above', 'Plan view']
 ];
+/* real photos of the Hanoi lab, shown only as a design reference (never compare equipment) */
+const HANOI = [
+  ['photos-hanoi/hn6.jpg', 'Petal tables and the workspace wall under the Qualcomm sign', 'Overview'],
+  ['photos-hanoi/hn1.jpg', 'Brand display wall, tools wall and 3D printers', 'Showcase'],
+  ['photos-hanoi/hn2.jpg', 'The Qualcomm alcove with UNO Q and VENTUNO Q demo boards', 'Display'],
+  ['photos-hanoi/hn3.jpg', 'Arduino VENTUNO Q on its display card', 'Board'],
+  ['photos-hanoi/hn4.jpg', 'Arduino Opta micro PLC in the Pro display', 'Industrial'],
+  ['photos-hanoi/hn5.jpg', 'A Qualcomm Dragonwing development kit', 'Board'],
+  ['photos-hanoi/hn7.jpg', 'The Arduino circuit wall, whiteboard and demo screen', 'Wall'],
+  ['photos-hanoi/hn8.jpg', 'Petal table clusters and the glass entrance', 'Entrance']
+];
 let lbList = SHOTS, lbTag = '';
 function gallery(sec, LIST, tag = '') {
   const tr = $('.track', sec); tr.innerHTML = LIST.map((s, i) => `<figure class="shot" data-i="${i}"><div class="im"><img src="${s[0]}" alt="${s[1]}" loading="lazy"></div><figcaption class="cap"><b>${String(i + 1).padStart(2, '0')}</b><span>${s[1]}</span><em>${s[2]}</em></figcaption></figure>`).join('');
@@ -679,7 +690,7 @@ if ($('#aigrid') && LAB.COMPUTERS) {
     <dl>${c.spec.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><ul>${c.use.map(u => `<li>${esc(u)}</li>`).join('')}</ul></div></article>`).join('');
   $('#aikit').textContent = LAB.STATION_KIT;
 }
-if ($('#track')) { lightbox(); gallery($('#hinh-anh'), SHOTS); }
+if ($('#track')) { lightbox(); gallery($('#hinh-anh'), SHOTS); if ($('#ha-noi')) gallery($('#ha-noi'), HANOI, 'Hanoi · '); }
 if ($('#dlist')) { Cat.init(); const mq = new URLSearchParams(location.search).get('major'); if (mq && LAB.MAJORS[mq]) Cat.setMaj(mq); }
 if ($('#mjgrid')) curriculum();
 decor();

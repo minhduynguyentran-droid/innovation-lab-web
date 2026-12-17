@@ -222,7 +222,7 @@ function sitDown(s) {
 }
 function standUp() { if (!S.seat) return; const s = S.seat; S.seat = null; if (s.pulled) { moveChair(s, -s.pulled); s.pulled = 0; } P.x = S.standFrom.x; P.z = S.standFrom.z; P.vx = P.vz = 0; promptTick(); if (window.Interact) Interact.onStand(s); }
 
-/* big screens play a slideshow of the lab renders */
+/* big screens play a slideshow of the lab renders and the Hanoi reference photos */
 let slideTex = null;
 function findScreens(root) {
   const bb = new T.Box3(), sz = new T.Vector3(), found = [];
@@ -252,8 +252,11 @@ const Slides = (() => {
     ['title', 'Qualcomm × Arduino Innovation Lab', 'Level 1 · 34 Bach Dang · opening soon'],
     ['renders/2_lab_aerial.jpg', 'The Innovation Lab from above', 'HCMC lab · design visualisation'],
     ['renders/7_display_wall.jpg', 'Brand display wall', 'HCMC lab · design visualisation'],
+    ['photos-hanoi/hn2.jpg', 'The Qualcomm alcove', 'Design reference · Swinburne Innovation Centre Hanoi'],
     ['renders/10_group_tables.jpg', 'Petal table clusters', 'HCMC lab · design visualisation'],
+    ['photos-hanoi/hn6.jpg', 'Petal tables and workspace wall', 'Design reference · Swinburne Innovation Centre Hanoi'],
     ['renders/9_circuit_wall.jpg', 'Arduino circuit wall', 'HCMC lab · design visualisation'],
+    ['photos-hanoi/hn7.jpg', 'The Arduino circuit wall', 'Design reference · Swinburne Innovation Centre Hanoi'],
     ['title', 'Try the lab challenges', 'Wire It Up at the circuit wall · Edge AI Trainer at the display wall']
   ];
   const imgs = []; /* loaded one slide ahead, so the screens cost nothing until they are seen */
