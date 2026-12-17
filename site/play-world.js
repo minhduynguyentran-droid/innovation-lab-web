@@ -390,7 +390,7 @@ const MISSIONS = [
       { t: 'Pick up an UNO R4 WiFi or an UNO Q from the parts cart', at: CART, ok: () => carry().some(i => i === 'r4wifi' || i === 'unoq2') },
       { t: 'Pick up a Modulino from the parts cart', at: CART, ok: () => carry().some(i => /^m_/.test(i)) },
       { t: 'Build a project at the Maker bench', at: BENCH, ok: m => m.flag.built || (IX().built || []).length > m.base.built },
-      { t: 'Make a 3D print or a laser-cut name tag', at: PRINTERS, ok: m => ((A.SAVE.prints || []).length + (A.SAVE.tags || 0)) > m.base.made }],
+      { t: 'Make a 3D print', at: PRINTERS, ok: m => ((A.SAVE.prints || []).length + (A.SAVE.tags || 0)) > m.base.made }],
     end: ['Ben', 'Done before sunset. The team owes you one.'] },
   { id: 'night', n: 'Night shift', by: 'lukas', at: () => free(-3.6, -4.3), tod: 21.2, wx: 1, after: 'rush',
     brief: 'A storm outside, and the lab closes soon. Check every room before lock-up.',

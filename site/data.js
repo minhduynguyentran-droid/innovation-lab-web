@@ -135,7 +135,6 @@ LAB.HOTSPOTS = [
  { id: 'petal', t: 'Petal table clusters', x: -2.2, y: 0.9, z: 1.7, img: 'renders/10_group_tables.jpg', d: 'Four clusters of four separable petal tables, with wide aisles between them. Combine them for team work or split them for classes.', cam: [1.2, 2.6, 4.6] },
  { id: 'ai', t: 'AI compute row', x: -6.2, y: 1.2, z: 1.55, img: 'renders/ai_row.jpg', d: 'Workstation PCs and Mac minis for training models, with a Mac Studio and an ASUS Ascent GX10 in the Qualcomm alcove for larger models.', cam: [-2.6, 1.6, 1.6] },
  { id: 'test', t: 'Robot test zone', x: 1.0, y: 0.2, z: 4.1, img: 'renders/12_lab_overview_from_corner.jpg', d: 'The rubber test mat is kept rolled on the low cabinet and rolled out here for robot car runs, so the walkway stays clear the rest of the time.', cam: [-1.5, 2.2, 5.6] },
- { id: 'laser', t: 'Laser cutter', x: 0.9, y: 1.0, z: 7.35, img: 'renders/13_lab_overview_to_entrance.jpg', d: 'A CO2 laser cutter on its own cabinet for cutting acrylic and plywood enclosures and frames. Its exhaust runs out through the window, with a CO2 extinguisher beside it.', cam: [-1.6, 1.7, 5.0] },
  { id: 'show', t: 'Student project showcase', x: -1.65, y: 1.0, z: 6.55, img: 'renders/14_student_showcase.jpg', d: 'A corner by the windows for what students build here: projects under acrylic covers, a live Smart Car Robot demo with its dashboard, and a banner on how a project goes from idea to demo day.', cam: [0.3, 1.8, 3.9] }
 ];
 LAB.ZONES = [
