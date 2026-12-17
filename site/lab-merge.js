@@ -10,6 +10,8 @@ function matKey(m) {
   return [m.type, c(m.color), c(m.emissive), m.emissiveIntensity, m.roughness, m.metalness, m.map ? m.map.uuid : '', m.emissiveMap ? m.emissiveMap.uuid : '', m.normalMap ? m.normalMap.uuid : '',
     m.transparent, m.opacity, m.side, m.alphaTest, m.vertexColors, m.depthWrite, m.polygonOffset, m.alphaMap ? m.alphaMap.uuid : '', m.flatShading].join('|');
 }
+/* clear acrylic (showcase covers, the laser cutter lid) lets the light through: no dark box shadows under it */
+const NO_SHADOW = /^(showcaseAcrylic|laserLid)/;
 function merge(root, keep, parent) {
   const T = THREE; root.updateMatrixWorld(true);
   const inv = parent ? new T.Matrix4().copy(parent.matrixWorld).invert() : null, tmp = new T.Matrix4();
@@ -50,7 +52,7 @@ function merge(root, keep, parent) {
     const mg = new T.BufferGeometry();
     mg.setAttribute('position', new T.BufferAttribute(pos, 3)); if (nor) mg.setAttribute('normal', new T.BufferAttribute(nor, 3)); if (uv) mg.setAttribute('uv', new T.BufferAttribute(uv, 2));
     mg.setIndex(new T.BufferAttribute(idx, 1)); mg.computeBoundingSphere(); mg.computeBoundingBox();
-    const mesh = new T.Mesh(mg, G.mat); G.list.forEach(o => { o.userData.mrgMesh = mesh; }); mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.merged = G.list.length;
+    const mesh = new T.Mesh(mg, G.mat); G.list.forEach(o => { o.userData.mrgMesh = mesh; }); mesh.castShadow = !NO_SHADOW.test(G.mat.name || ''); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.merged = G.list.length;
     out.add(mesh);
   });
   if (parent) { out.children.slice().forEach(c => { c.matrixAutoUpdate = true; parent.add(c); }); }
@@ -59,7 +61,7 @@ function merge(root, keep, parent) {
 /* The floor model is served as three text parts (lab.1.json to lab.3.json) because CDNs such as Amplify and CloudFront
    only compress files under 10 MB: in one 13.6 MB file it would travel uncompressed. The parts download in parallel,
    are joined and parsed as one glTF. onProgress(0..1) counts real bytes received. Falls back to lab.json if parts are missing. */
-const PARTS = ['lab.1.json', 'lab.2.json', 'lab.3.json'], RAW = 13595058;
+const PARTS = ['lab.1.json', 'lab.2.json', 'lab.3.json'], RAW = 14784008;
 /* the wall art sits flush with the wall, so frame and wall flicker into each other: lift it 3 cm into the room */
 function fixScene(sc) {
   sc.updateMatrixWorld(true); const arts = [];
