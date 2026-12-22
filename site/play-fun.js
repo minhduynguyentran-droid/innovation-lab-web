@@ -1,6 +1,6 @@
 /*! Qualcomm × Arduino Innovation Lab website and simulator. Designed and built by Duy Nguyen (Daniel), Industry Liaison Officer, Swinburne Vietnam, Ho Chi Minh City, 2026. */
 /* Innovation Lab Simulator: the lab games and panels added on 25 Nov 2026. play.js owns the world; this file only draws the panels.
-   Fun.specs(id)       the AI computers: specs and what students use them for (AI compute row, Qualcomm alcove, Lab OS)
+   Fun.specs(id)       the AI computers: specs and what students use them for (AI compute row, window desks, Lab OS)
    Fun.race(cb)        Model Match: pick the right machine for real jobs (AI compute row, Lab OS)
    Fun.quiz(cb)        Edge AI Quiz (Seminar Room lectern)
    Fun.reflex(cb)      Sensor Tap: read the Modulino that lights up (Applied Research kiosk)

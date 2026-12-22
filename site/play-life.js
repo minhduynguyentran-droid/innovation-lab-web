@@ -495,7 +495,7 @@ function giveToAsker(n) {
 const TOUR = [
   { x: 1.45, z: 1.7, at: [2.4, 1.5, 2.2], text: 'The display wall: VENTUNO Q and UNO Q boards in the backlit shelves, with live demos on the counter.' },
   { x: -3.7, z: 2.3, at: [-5.6, 1.0, 2.0], text: 'The AI compute row. Workstation PCs with RTX cards and Mac minis, all bookable at the terminal in the corridor.' },
-  { x: -4.3, z: -0.75, at: [-4.8, 0.9, -1.75], text: 'The workspace alcoves. The plain one is the Maker bench: bring parts here and build.' },
+  { x: -2.9, z: -0.85, at: [-2.9, 1.2, -2.3], text: 'The window desks. The one under the glass is the Maker bench: bring parts here and build.' },
   { x: 1.25, z: -1.45, at: [2.15, 1.0, -1.75], text: 'The tools wall: an FDM and a resin 3D printer. Start a print and come back when it is done.' },
   { x: -1.9, z: 1.75, at: [-2.4, 0.8, 0.9], text: 'The petal tables. They split into four for a class, or join up for a team.' }
 ];

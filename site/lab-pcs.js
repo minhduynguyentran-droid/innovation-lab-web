@@ -1,7 +1,7 @@
 /*! Qualcomm × Arduino Innovation Lab website and simulator. Designed and built by Duy Nguyen (Daniel), Industry Liaison Officer, Swinburne Vietnam, Ho Chi Minh City, 2026. */
 /* The lab's AI computers, modelled in detail and placed into the floor model when it loads (every page uses it).
    AI compute row along the slanted facade: 8 desks, alternating Workstation PC (glass-sided tower under the desk) and Mac mini.
-   Qualcomm two-seat alcove: Mac Studio and ASUS Ascent GX10.
+   Window desks on the workspace wall: Mac Studio and ASUS Ascent GX10.
    Every station has a 27-inch monitor on a V stand, a wireless keyboard and mouse; the desktop machines have a blue network cable.
    Each machine sits in its own item group (it_80_ to it_83_), so hovering or aiming at it names it.
    window.LabPCs.add(scene) is called by LabMerge after the model is parsed. */
@@ -259,40 +259,21 @@ function row(it) {
     const extra = legs[1].o.clone(); it.add(extra); extra.position.copy(legs[1].o.position); extra.quaternion.copy(legs[1].o.quaternion); it.updateMatrixWorld(true); moveWorld(extra, D.x * 1.5, D.z * 1.5);
   }
 }
-/* each alcove has a display niche (white panel with a rounded opening, shelf and graphic) standing 30 cm out from the back wall.
-   It began at 1.1 m, so its lower edge and trim cut across the monitors standing behind it, and the soffit above leaves no room to lift it.
-   The niche now starts at 1.38 m, just above a 27-inch monitor: panel, trim and sides keep their tops and are shortened from below,
-   and the back graphic is cropped from the bottom so its lettering keeps its proportions. */
-function niche(it) {
-  const TOP = 2.05, LOW = 1.38, bb = new T.Box3(), v = new T.Vector3();
-  const parts = []; it.traverse(o => { if (!o.isMesh) return; bb.setFromObject(o); if (bb.min.y > 1.08 && bb.min.y < 1.16 && bb.max.y > 1.84 && bb.max.y < 2.07) parts.push(o); });
-  parts.forEach(o => {
-    const g = o.geometry = o.geometry.clone(), P = g.attributes.position, U = g.attributes.uv, mw = o.matrixWorld, inv = mw.clone().invert();
-    const graphic = o.material && o.material.isMeshBasicMaterial && o.material.map && U;
-    let y0 = 1e9, y1 = -1e9, v0 = 0, v1 = 0;
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(mw); if (v.y < y0) { y0 = v.y; if (U) v0 = U.getY(i); } if (v.y > y1) { y1 = v.y; if (U) v1 = U.getY(i); } }
-    const k = (TOP - LOW) / (TOP - 1.1);
-    for (let i = 0; i < P.count; i++) {
-      v.fromBufferAttribute(P, i).applyMatrix4(mw); const y = v.y;
-      if (graphic) { if (y < LOW) { v.y = LOW; U.setY(i, U.getY(i) + (LOW - y) * (v1 - v0) / (y1 - y0)); } }
-      else v.y = TOP - (TOP - y) * k;
-      v.applyMatrix4(inv); P.setXYZ(i, v.x, v.y, v.z);
-    }
-    P.needsUpdate = true; if (U) U.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere();
+function windowDesks(left, right) {
+  /* the desks along the workspace wall: the Mac Studio stands left of the column and the ASUS Ascent GX10 right of the window. The desk under the
+     window keeps its chair and has no monitor, so nothing blocks the glass (the simulator uses it as the Maker bench). */
+  const bb = new T.Box3(), z = -2.168;
+  [[left, 'studio'], [right, 'gx']].forEach(([it, kind]) => {
+    if (!it) return; const mons = [], gone = [];
+    it.traverse(o => { if (!o.isMesh) return; bb.setFromObject(o); const w = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z), rail = bb.min.y > 1.0 && bb.max.y < 1.05; /* chair backs stay */
+      if (bb.min.y > 0.735 && bb.max.y < 1.3 && w < 0.7 && !rail) { if (bb.max.y > 1.2) mons.push((bb.min.x + bb.max.x) / 2); gone.push(o); } });
+    gone.forEach(o => o.parent.remove(o)); if (mons.length) station(it, Math.max(...mons), z, 0, kind);
   });
 }
-function alcove(it) {
-  /* the two-seat Qualcomm alcove: replace its two plain monitors with the Mac Studio and the ASUS Ascent GX10 stations */
-  const bb = new T.Box3(), mons = [], gone = [];
-  it.traverse(o => { if (!o.isMesh) return; bb.setFromObject(o); const w = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z); if (bb.min.y > 0.735 && bb.max.y < 1.3 && w < 0.7) { if (bb.max.y > 1.2) mons.push((bb.min.x + bb.max.x) / 2); gone.push(o); } });
-  gone.forEach(o => o.parent.remove(o));
-  if (mons.length < 2) return;
-  const xs = mons.sort((a, b) => a - b), z = -2.168; station(it, xs[0], z, 0, 'studio'); station(it, xs[xs.length - 1], z, 0, 'gx');
-}
 function addAll(sc) {
-  sc.updateMatrixWorld(true); let r = null, a = null;
-  const al = []; sc.traverse(o => { if (/^it_79_/.test(o.name || '')) r = o; if (/^it_75_/.test(o.name || '')) a = o; if (/^it_7[35]_/.test(o.name || '')) al.push(o); });
-  al.forEach(niche); if (r) row(r); if (a) alcove(a);
+  sc.updateMatrixWorld(true); let r = null, left = null, right = null;
+  sc.traverse(o => { if (/^it_79_/.test(o.name || '')) r = o; if (/^it_73_/.test(o.name || '')) left = o; if (/^it_75_/.test(o.name || '')) right = o; });
+  if (r) row(r); windowDesks(left, right);
   sc.updateMatrixWorld(true); return sc;
 }
 window.LabPCs = { add: addAll, NAMES };

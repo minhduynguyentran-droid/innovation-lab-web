@@ -20,13 +20,13 @@ const ZCOL = { z1a: '#19A7AC', z1b: '#7C8CF8', z2: '#F2A93B', z3: '#E0607E' };
 const ZNAME = { z1a: 'Innovation Lab', z1b: 'Seminar Room', z2: 'Applied Research Room', z3: 'CS Lecturers Room' };
 const inPoly = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if (((zi > z) !== (zj > z)) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
 const zoneAt = (x, z) => { for (const k in ZPOLY) if (inPoly(x, z, ZPOLY[k])) return k; return null; };
-const TYPE_NAME = {2: 'Co-working counter, 6 stools', 3: 'Glass display cabinet', 4: 'Interactive display on a stand', 5: 'Lecturer desk', 15: '8-seat meeting table', 17: 'Wall shelf', 18: 'Tea and coffee counter', 20: 'Bean bag', 27: 'Two-seat seminar desk', 28: 'Lectern', 29: 'Lift doors', 30: 'Brand display wall: backlit board shelves, 65-inch TV', 35: 'Petal table cluster: 4 separable tables, 4 chairs', 39: 'Wall-mounted whiteboard', 44: 'Low component cabinet', 45: 'Qualcomm × Arduino Innovation Lab entrance sign', 46: 'Double-sided digital kiosk', 47: '6-seat team table with power and USB', 51: 'Lounge armchair', 52: 'Small round table', 56: 'Felt acoustic panel', 62: 'Wall art', 63: 'Rug', 64: 'Robot test zone floor marking', 90: 'Student project showcase', 65: 'Rubber robot test mat, rolled', 66: 'Wall-mounted 65-inch TV', 67: 'Tall bookshelf', 68: 'Low bookshelf', 69: 'Round armchair, green', 70: 'Round armchair, grey', 72: 'Tools wall: pegboards, safety signs, FDM and resin 3D printers', 73: 'Single workspace alcove with monitor', 74: 'Arduino circuit wall: teal circuit panel, whiteboard, Smart Car Robot cabinet', 75: 'Workspace alcove and Arduino Innovation Lab bay, Qualcomm sign', 76: '11 m LED cove light along the display wall', 77: 'LED cove light with Qualcomm sign', 78: 'White column cladding with teal stripes', 79: 'AI compute row of workstations'};
+const TYPE_NAME = {2: 'Co-working counter, 6 stools', 3: 'Glass display cabinet', 4: 'Interactive display on a stand', 5: 'Lecturer desk', 15: '8-seat meeting table', 17: 'Wall shelf', 18: 'Tea and coffee counter', 20: 'Bean bag', 27: 'Two-seat seminar desk', 28: 'Lectern', 29: 'Lift doors', 30: 'Brand display wall: backlit board shelves, 65-inch TV', 35: 'Petal table cluster: 4 separable tables, 4 chairs', 39: 'Wall-mounted whiteboard', 44: 'Low component cabinet', 45: 'Qualcomm × Arduino Innovation Lab entrance sign', 46: 'Double-sided digital kiosk', 47: '6-seat team table with power and USB', 51: 'Lounge armchair', 52: 'Small round table', 56: 'Felt acoustic panel', 62: 'Wall art', 63: 'Rug', 64: 'Robot test zone floor marking', 90: 'Student project showcase', 65: 'Rubber robot test mat, rolled', 66: 'Wall-mounted 65-inch TV', 67: 'Tall bookshelf', 68: 'Low bookshelf', 69: 'Round armchair, green', 70: 'Round armchair, grey', 72: 'Tools wall: pegboards, safety signs, FDM and resin 3D printers', 73: 'Window desk: Mac Studio, printed film', 74: 'Arduino circuit wall: teal circuit panel, whiteboard, Smart Car Robot cabinet', 75: 'Window desks: low desk under the glass window, ASUS Ascent GX10', 76: '11 m LED cove light along the display wall', 77: 'LED cove light with Qualcomm sign, above the window', 78: 'White column cladding with teal stripes', 79: 'AI compute row of workstations'};
 if (window.LabPCs) Object.assign(TYPE_NAME, LabPCs.NAMES); /* Mac Studio, ASUS Ascent GX10, Mac mini, Workstation PC */
 const NO_COLLIDE = new Set([39, 45, 56, 62, 63, 64, 65, 66, 76, 77]);
 
 /* stations: the website hotspots, with wording kept public-safe */
 const STATION_TEXT = {
-  ai: 'Workstation PCs with RTX graphics and Mac minis for training models. The Mac Studio and the ASUS Ascent GX10 in the Qualcomm alcove take larger models. Trained models run on the VENTUNO Q and UNO Q boards.',
+  ai: 'Workstation PCs with RTX graphics and Mac minis for training models. The Mac Studio and the ASUS Ascent GX10 at the window desks take larger models. Trained models run on the VENTUNO Q and UNO Q boards.',
   test: 'The rubber test mat rolls out here for robot cars. Today it is also your smart car workbench: choose real lab hardware, then road-test your build.'
 };
 const MINI_AT = { circuit: 'wire', demo: 'ai' }; /* stations that also host a lab challenge (play-mini.js) */
@@ -184,6 +184,8 @@ function findSeats(root) {
   seatM.forEach(s => {
     let m = null, md = 1.1; MONITORS.forEach(p => { const d = Math.hypot(p[0] - s.x, p[1] - s.z); if (d < md) { md = d; m = p; } });
     let b = null, bd = 0.45; backM.forEach(p => { const d = Math.hypot(p[0] - s.x, p[1] - s.z); if (d < bd) { bd = d; b = p; } });
+    /* a monitor well off to the side belongs to the next desk (the desk under the window has none) */
+    if (m && b) { const ux = s.x - b[0], uz = s.z - b[1], vx = m[0] - s.x, vz = m[1] - s.z; if ((ux * vx + uz * vz) / ((Math.hypot(ux, uz) * Math.hypot(vx, vz)) || 1) < 0.3) m = null; }
     if (m) s.face = Math.atan2(s.x - m[0], s.z - m[1]); /* computer seats face their monitor */
     else if (b) s.face = Math.atan2(b[0] - s.x, b[1] - s.z); /* other chairs face away from the backrest */
     else return;
@@ -560,9 +562,9 @@ function unfreeze() { S.modal = false; updateHint(); promptTick(); }
 function gameResult(id, st) { if (st > (SAVE.mini[id] || 0)) { SAVE.mini[id] = st; persist(); } renderObjectives(); renderBadges(); }
 function addGames() {
   const at = (x, z) => freeSpot(x, z), rowAt = (s, n) => [AI_ROW.M1[0] + AI_ROW.D[0] * s + AI_ROW.N[0] * n, AI_ROW.M1[1] + AI_ROW.D[1] * s + AI_ROW.N[1] * n];
-  /* AI compute row and the Qualcomm alcove: the machines and Model Match */
+  /* AI compute row and the window desks: the machines and Model Match */
   { const f = at(...rowAt(2.5, 1.55)); PROPS.push({ x: f[0], z: f[1], r: 1.2, btn: 'Look', label: () => 'Compare the AI computers', act() { openSpecs('pc'); } }); }
-  { const f = at(-2.37, -1.05); PROPS.push({ x: f[0], z: f[1], r: 1.1, btn: 'Look', label: () => 'Inspect: Mac Studio and ASUS Ascent GX10', act() { openSpecs('gx10'); } }); }
+  [[-5.0, 'Mac Studio', 'studio'], [-1.95, 'ASUS Ascent GX10', 'gx10']].forEach(([x, n, id]) => { const f = at(x, -1.05); PROPS.push({ x: f[0], z: f[1], r: 0.9, btn: 'Look', label: () => 'Inspect: ' + n, act() { openSpecs(id); } }); });
   /* Seminar Room lectern: Edge AI Quiz */
   { const f = at(9.7, -0.9); PROPS.push({ x: f[0], z: f[1], r: 1.3, btn: 'Quiz', label: () => 'Run the Edge AI Quiz from the lectern', act() { if (!window.Fun) return; freeze(); Fun.quiz({ onResult: st => gameResult('quiz', st), onClose: unfreeze }); } }); }
   /* Applied Research kiosk: Sensor Tap */
@@ -663,7 +665,7 @@ function buildMarkers() {
     const col = st.game || st.mini ? '#F2A93B' : '#19A7AC';
     const ring = new T.Mesh(new T.RingGeometry(0.42, 0.52, 40), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(st.x, 0.04, st.z); scene.add(ring);
-    const sp = labelSprite(st.n + ' · ' + st.t.replace('Wall workspace alcoves', 'Workspace alcoves').replace('Tools wall and 3D printers', 'Tools wall'), col); sp.position.set(st.x, 2.15, st.z); scene.add(sp);
+    const sp = labelSprite(st.n + ' · ' + st.t.replace('Workspace wall with window', 'Window desks').replace('Tools wall and 3D printers', 'Tools wall'), col); sp.position.set(st.x, 2.15, st.z); scene.add(sp);
     markers.push({ st, ring, sp });
   });
 }
