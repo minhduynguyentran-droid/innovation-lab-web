@@ -96,15 +96,15 @@ function decor() {
    3D LAB
    ===================================================================== */
 const ZPOLY = {
-  z1a: [[-5.625, -2.5], [2.5, -2.397], [2.5, 8.607], [-7.75, 5.375]],
-  z1b: [[2.5, -2.397], [4.25, -2.375], [11.125, -2.375], [11.125, 5.7], [7.625, 6.0], [7.075, 10.05], [2.5, 8.607]],
+  z1a: [[-5.625, -2.5], [2.5, -2.397], [2.5, 6.26], [7.37, 7.79], [7.075, 10.05], [2.5, 8.607], [-7.75, 5.375]],
+  z1b: [[2.5, -2.397], [4.25, -2.375], [11.125, -2.375], [11.125, 5.7], [7.625, 6.0], [7.37, 7.79], [2.5, 6.26]],
   z2: [[4.75, -10.875], [13.25, -10.875], [13.25, -2.375], [4.25, -2.375], [4.25, -4.375], [4.75, -4.375]],
   z3: [[-13.25, -11], [-5.75, -11], [-5.75, -7.125], [-13.25, -7.125]]
 };
 const ZCOL = { z1a: '#19A7AC', z1b: '#7C8CF8', z2: '#F2A93B', z3: '#E0607E' };
 const ZLAB = { z1a: [-2.6, 2.4], z1b: [6.6, 1.6], z2: [9.6, -6.0], z3: [-9.5, -9.0] };
 const ZNAME = { z1a: 'Innovation Lab', z1b: 'Seminar Room', z2: 'Applied Research Room', z3: 'CS Lecturers Room' };
-const TYPE_VN = {2: 'Co-working counter, 6 stools', 3: 'Glass display cabinet', 4: 'Interactive display on a stand', 5: 'Lecturer desk', 15: '8-seat meeting table', 17: 'Wall shelf', 18: 'Tea and coffee counter', 20: 'Bean bag', 27: 'Two-seat seminar desk', 28: 'Lectern', 29: 'Lift doors', 30: 'Brand display wall: backlit board shelves, 65-inch TV', 35: 'Petal table cluster: 4 separable tables, 4 chairs', 39: 'Wall-mounted whiteboard', 44: 'Low component cabinet', 45: 'Qualcomm × Arduino Innovation Lab entrance sign', 46: 'Double-sided digital kiosk', 47: '6-seat team table with power and USB', 51: 'Lounge armchair', 52: 'Small round table', 56: 'Felt acoustic panel', 62: 'Wall art', 63: 'Rug', 64: 'Robot test zone floor marking', 90: 'Student project showcase', 65: 'Rubber robot test mat, rolled', 66: 'Wall-mounted 65-inch TV', 67: 'Tall bookshelf', 68: 'Low bookshelf', 69: 'Round armchair, green', 70: 'Round armchair, grey', 72: 'Tools wall: pegboards, safety signs, FDM and resin 3D printers', 73: 'Window desk: Mac Studio, printed film', 74: 'Arduino circuit wall: teal circuit panel, whiteboard, Smart Car Robot cabinet', 75: 'Window desks: low desk under the glass window, ASUS Ascent GX10', 76: '11 m LED cove light along the display wall', 77: 'LED cove light with Qualcomm sign, above the window', 78: 'White column cladding with teal stripes', 79: 'AI compute row, 6 workstations'};
+const TYPE_VN = {2: 'Co-working counter, 6 stools', 3: 'Glass display cabinet', 4: 'Interactive display on a stand', 5: 'Lecturer desk', 15: '8-seat meeting table', 17: 'Wall shelf', 18: 'Tea and coffee counter', 20: 'Bean bag', 27: 'Two-seat seminar desk', 28: 'Lectern', 29: 'Lift doors', 30: 'Qualcomm × Arduino display wall: backlit board shelves, 65-inch TV', 35: 'Petal table cluster: 4 separable tables, 4 chairs', 39: 'Wall-mounted whiteboard', 44: 'Low component cabinet', 45: 'Qualcomm × Arduino Innovation Lab entrance sign', 46: 'Double-sided digital kiosk', 47: '6-seat team table with power and USB', 51: 'Lounge armchair', 52: 'Small round table', 56: 'Felt acoustic panel', 62: 'Wall art', 63: 'Rug', 64: 'Robot test zone floor marking', 90: 'Student project showcase', 65: 'Rubber robot test mat, rolled', 66: 'Wall-mounted 65-inch TV', 67: 'Tall bookshelf', 68: 'Low bookshelf', 69: 'Round armchair, green', 70: 'Round armchair, grey', 72: 'Tools and storage wall: pegboards, parts bins, FDM and resin 3D printers', 73: 'Window desks: Mac Studio, Maker bench, ASUS Ascent GX10', 74: 'Arduino circuit panel: white traces on teal, end of the display wall', 75: 'Window desks: low desk under the glass window, ASUS Ascent GX10', 76: 'Lit header along the display wall', 77: 'LED cove light with Qualcomm sign, above the window', 78: 'White column cladding with teal stripes', 79: 'AI compute row, 4 workstations'};
 if (window.LabPCs) Object.assign(TYPE_VN, LabPCs.NAMES); /* the lab's AI computers */
 const inPoly = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if (((zi > z) !== (zj > z)) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
 const zoneAt = (x, z) => { for (const k in ZPOLY) if (inPoly(x, z, ZPOLY[k])) return k; return null; };
@@ -492,12 +492,12 @@ function story() {
 
 /* ---------- gallery ---------- */
 const SHOTS = [
-  ['renders/2_lab_aerial.jpg', 'The Innovation Lab from above', 'Overview'], ['renders/7_display_wall.jpg', 'The Qualcomm × Arduino brand display wall', 'Wall A'],
-  ['renders/10_group_tables.jpg', 'Petal table clusters for team work', 'Furniture'], ['renders/5_workspace_wall.jpg', 'Window desks: low desks under the glass window, beneath an illuminated Qualcomm sign', 'Wall B'],
-  ['renders/11_coding_row.jpg', 'The AI compute row for model training', 'Compute'], ['renders/6_tools_wall.jpg', 'Tools wall and 3D printers', 'Fabrication'],
-  ['renders/3_lab_aerial_from_corridor.jpg', 'The lab from above, from the corridor side', 'Overview'], ['renders/12_lab_overview_from_corner.jpg', 'Overview from the corner', 'Viewpoint'],
-  ['renders/8_display_alcoves_storage.jpg', 'Display alcoves and storage', 'Storage'], ['renders/13_lab_overview_to_entrance.jpg', 'Looking towards the entrance', 'Viewpoint'],
-  ['renders/9_circuit_wall.jpg', 'The Arduino circuit wall and prototyping area', 'Wall C'], ['renders/4_entrance_from_hallway.jpg', 'The entrance from the corridor', 'Entrance'], ['renders/14_student_showcase.jpg', 'The student project showcase by the windows', 'Showcase'],
+  ['renders/2_lab_aerial.jpg', 'The Innovation Lab from above', 'Overview'], ['renders/7_display_wall.jpg', 'The Qualcomm × Arduino display wall, along the whole long wall', 'Display'],
+  ['renders/10_group_tables.jpg', 'Petal table clusters for team work', 'Furniture'], ['renders/5_workspace_wall.jpg', 'Three desks under the frosted window, beside the main entrance', 'Workspace'],
+  ['renders/11_coding_row.jpg', 'The AI compute row for model training', 'Compute'], ['renders/6_tools_wall.jpg', 'Tools, storage and 3D printers on the teal wall', 'Fabrication'],
+  ['renders/3_lab_aerial_from_corridor.jpg', 'The lab from above, from the lobby side', 'Overview'], ['renders/12_lab_overview_from_corner.jpg', 'Overview from the corner', 'Viewpoint'],
+  ['renders/8_walkway_to_exit.jpg', 'The walkway from the lab to the exit', 'Walkway'], ['renders/13_lab_overview_to_entrance.jpg', 'Looking towards the entrance', 'Viewpoint'],
+  ['renders/9_circuit_wall.jpg', 'The Arduino circuit panel at the street end of the display wall', 'Display'], ['renders/4_entrance_from_hallway.jpg', 'The main entrance from the lobby, beside the frosted window', 'Entrance'], ['renders/14_student_showcase.jpg', 'The student project showcase by the windows', 'Showcase'],
   ['renders/petal_top.jpg', 'Petal tables from above', 'Plan view']
 ];
 /* real photos of the Hanoi lab, shown only as a design reference (never compare equipment) */

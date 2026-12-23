@@ -233,7 +233,7 @@ function apply(sc) {
   sc.updateMatrixWorld(true);
   const N = {}, items = []; sc.traverse(o => { if (o.name) { if (!N[o.name]) N[o.name] = o; if (/^it_\d+_/.test(o.name)) items.push(o); } });
   const itemsOf = t => items.filter(o => new RegExp('^it_' + t + '_').test(o.name));
-  windowWall(sc, itemsOf); /* 10 */
+  if (!window.LabBuilt) windowWall(sc, itemsOf); /* 10 */
   /* 1 and 3: Qualcomm column cladding to the ceiling, side strips gone */
   const qc = itemsOf(78)[0]; let white = null, teal = null;
   if (qc) {

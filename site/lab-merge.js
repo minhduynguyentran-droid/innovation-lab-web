@@ -76,6 +76,7 @@ function fixScene(sc) {
   sc.updateMatrixWorld(true);
   if (window.LabFixes) LabFixes.apply(sc); /* architecture fixes (lab-fixes.js) */
   if (window.LabPCs) LabPCs.add(sc); /* the lab's AI computers (lab-pcs.js) */
+  if (window.LabBuilt) LabBuilt.apply(sc); /* the lab as built, 23 Dec 2026 (lab-built.js) */
   return sc;
 }
 function load(onProgress) {
