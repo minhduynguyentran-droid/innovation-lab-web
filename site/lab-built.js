@@ -100,8 +100,7 @@ function apply(sc) {
     sc.traverse(o => { if (/^it_27_z1b/.test(o.name || '') && bb(o).min.z > 2) { const q = o.getWorldPosition(new T.Vector3()); q.z -= 0.55; o.position.copy(o.parent.worldToLocal(q)); } }); }
   /* Seminar Room: the bookcase beside the corner doorway moves clear of it */
   sc.traverse(o => { if (/^it_68_z1b/.test(o.name || '') && bb(o).min.z < C[1] + 0.1) { const p = o.getWorldPosition(new T.Vector3()); p.z += 0.28; o.position.copy(o.parent.worldToLocal(p)); } });
-  /* sage green floor, as in the photos */
-  const fm = std('#6d8a79', 0.42); sc.traverse(o => { if (o.isMesh && o.userData.kind === 'floor') { const c = mid(o); if ((c.x < 2.5 && c.z > 0) || (c.x > 2.5 && c.z > 0)) o.material = fm; } });
+  /* the floor keeps its bright green epoxy (owner, 24 Dec 2026) */
 
   /* ---------- 2. display wall along all of wall D ---------- */
   const dw = by(lift(items[30][0]), 0, -0.57); /* now z -0.54 to 5.30 */
