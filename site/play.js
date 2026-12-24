@@ -11,8 +11,8 @@ if (TOUCH) document.body.classList.add('touch');
 
 /* zone data (same polygons as the main site) */
 const ZPOLY = {
-  z1a: [[-5.625, -2.5], [2.5, -2.397], [2.5, 8.607], [-7.75, 5.375]],
-  z1b: [[2.5, -2.397], [4.25, -2.375], [11.125, -2.375], [11.125, 5.7], [7.625, 6.0], [7.075, 10.05], [2.5, 8.607]],
+  z1a: [[-5.625, -2.5], [2.5, -2.397], [2.5, 6.26], [7.37, 7.79], [7.075, 10.05], [2.5, 8.607], [-7.75, 5.375]],
+  z1b: [[2.5, -2.397], [4.25, -2.375], [11.125, -2.375], [11.125, 5.7], [7.625, 6.0], [7.37, 7.79], [2.5, 6.26]],
   z2: [[4.75, -10.875], [13.25, -10.875], [13.25, -2.375], [4.25, -2.375], [4.25, -4.375], [4.75, -4.375]],
   z3: [[-13.25, -11], [-5.75, -11], [-5.75, -7.125], [-13.25, -7.125]]
 };
@@ -20,13 +20,13 @@ const ZCOL = { z1a: '#19A7AC', z1b: '#7C8CF8', z2: '#F2A93B', z3: '#E0607E' };
 const ZNAME = { z1a: 'Innovation Lab', z1b: 'Seminar Room', z2: 'Applied Research Room', z3: 'CS Lecturers Room' };
 const inPoly = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if (((zi > z) !== (zj > z)) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
 const zoneAt = (x, z) => { for (const k in ZPOLY) if (inPoly(x, z, ZPOLY[k])) return k; return null; };
-const TYPE_NAME = {2: 'Co-working counter, 6 stools', 3: 'Glass display cabinet', 4: 'Interactive display on a stand', 5: 'Lecturer desk', 15: '8-seat meeting table', 17: 'Wall shelf', 18: 'Tea and coffee counter', 20: 'Bean bag', 27: 'Two-seat seminar desk', 28: 'Lectern', 29: 'Lift doors', 30: 'Brand display wall: backlit board shelves, 65-inch TV', 35: 'Petal table cluster: 4 separable tables, 4 chairs', 39: 'Wall-mounted whiteboard', 44: 'Low component cabinet', 45: 'Qualcomm × Arduino Innovation Lab entrance sign', 46: 'Double-sided digital kiosk', 47: '6-seat team table with power and USB', 51: 'Lounge armchair', 52: 'Small round table', 56: 'Felt acoustic panel', 62: 'Wall art', 63: 'Rug', 64: 'Robot test zone floor marking', 90: 'Student project showcase', 65: 'Rubber robot test mat, rolled', 66: 'Wall-mounted 65-inch TV', 67: 'Tall bookshelf', 68: 'Low bookshelf', 69: 'Round armchair, green', 70: 'Round armchair, grey', 72: 'Tools wall: pegboards, safety signs, FDM and resin 3D printers', 73: 'Single workspace alcove with monitor', 74: 'Arduino circuit wall: teal circuit panel, whiteboard, Smart Car Robot cabinet', 75: 'Workspace alcove and Arduino Innovation Lab bay, Qualcomm sign', 76: '11 m LED cove light along the display wall', 77: 'LED cove light with Qualcomm sign', 78: 'White column cladding with teal stripes', 79: 'AI compute row of workstations'};
+const TYPE_NAME = {2: 'Co-working counter, 6 stools', 3: 'Glass display cabinet', 4: 'Interactive display on a stand', 5: 'Lecturer desk', 15: '8-seat meeting table', 17: 'Wall shelf', 18: 'Tea and coffee counter', 20: 'Bean bag', 27: 'Two-seat seminar desk', 28: 'Lectern', 29: 'Lift doors', 30: 'Qualcomm × Arduino display wall: backlit board shelves, 65-inch TV', 35: 'Petal table cluster: 4 separable tables, 4 chairs', 39: 'Wall-mounted whiteboard', 44: 'Low component cabinet', 45: 'Qualcomm × Arduino Innovation Lab entrance sign', 46: 'Double-sided digital kiosk', 47: '6-seat team table with power and USB', 51: 'Lounge armchair', 52: 'Small round table', 56: 'Felt acoustic panel', 62: 'Wall art', 63: 'Rug', 64: 'Robot test zone floor marking', 90: 'Student project showcase', 65: 'Rubber robot test mat, rolled', 66: 'Wall-mounted 65-inch TV', 67: 'Tall bookshelf', 68: 'Low bookshelf', 69: 'Round armchair, green', 70: 'Round armchair, grey', 72: 'Tools wall: pegboards, safety signs, FDM and resin 3D printers', 73: 'Window desk: Mac Studio, printed film', 74: 'Arduino circuit wall: teal circuit panel, whiteboard, Smart Car Robot cabinet', 75: 'Window desks: low desk under the glass window, ASUS Ascent GX10', 76: '11 m LED cove light along the display wall', 77: 'LED cove light with Qualcomm sign, above the window', 78: 'White column cladding with teal stripes', 79: 'AI compute row of workstations'};
 if (window.LabPCs) Object.assign(TYPE_NAME, LabPCs.NAMES); /* Mac Studio, ASUS Ascent GX10, Mac mini, Workstation PC */
 const NO_COLLIDE = new Set([39, 45, 56, 62, 63, 64, 65, 66, 76, 77]);
 
 /* stations: the website hotspots, with wording kept public-safe */
 const STATION_TEXT = {
-  ai: 'Workstation PCs with RTX graphics and Mac minis for training models. The Mac Studio and the ASUS Ascent GX10 in the Qualcomm alcove take larger models. Trained models run on the VENTUNO Q and UNO Q boards.',
+  ai: 'Workstation PCs with RTX graphics and Mac minis for training models. The Mac Studio and the ASUS Ascent GX10 at the window desks take larger models. Trained models run on the VENTUNO Q and UNO Q boards.',
   test: 'The rubber test mat rolls out here for robot cars. Today it is also your smart car workbench: choose real lab hardware, then road-test your build.'
 };
 const MINI_AT = { circuit: 'wire', demo: 'ai' }; /* stations that also host a lab challenge (play-mini.js) */
@@ -156,7 +156,7 @@ function onLoad(root) {
   for (let k = 0; k < GW * GH; k++) if (occAll[k] || occPet[k]) { id.data[k * 4] = id.data[k * 4 + 1] = id.data[k * 4 + 2] = 255; id.data[k * 4 + 3] = occWall[k] ? 190 : 90; }
   mctx.putImageData(id, 0, 0); occCanvas = mc;
   STATIONS.forEach(st => { let best = null, bd = 9; for (let dx = -16; dx <= 16; dx++) for (let dz = -16; dz <= 16; dz++) { const x = st.x + dx * 0.1, z = st.z + dz * 0.1, d = Math.hypot(dx, dz) * 0.1; if (d < bd && !hits(x, z)) { bd = d; best = [x, z]; } } if (best) { st.x = best[0]; st.z = best[1]; } });
-  buildProps(root); buildMarkers(); buildCarSpot(); buildAvatar(); feet = LabLook.footShadow(); scene.add(feet); setView(S.view);
+  placeTools(); buildProps(root); buildMarkers(); buildCarSpot(); buildAvatar(); feet = LabLook.footShadow(); scene.add(feet); setView(S.view);
   spawn(); S.ready = true;
   if (window.Life) try { Life.init(API); } catch (e) { console.error('Life', e); } /* gestures, reactions and scripts for the people in the lab (play-life.js) */
   if (window.Interact) try { Interact.init(API); } catch (e) { console.error('Interact', e); } /* item interactions, quests, demos, VR, booking (play-interact.js) */
@@ -184,6 +184,8 @@ function findSeats(root) {
   seatM.forEach(s => {
     let m = null, md = 1.1; MONITORS.forEach(p => { const d = Math.hypot(p[0] - s.x, p[1] - s.z); if (d < md) { md = d; m = p; } });
     let b = null, bd = 0.45; backM.forEach(p => { const d = Math.hypot(p[0] - s.x, p[1] - s.z); if (d < bd) { bd = d; b = p; } });
+    /* a monitor well off to the side belongs to the next desk (the desk under the window has none) */
+    if (m && b) { const ux = s.x - b[0], uz = s.z - b[1], vx = m[0] - s.x, vz = m[1] - s.z; if ((ux * vx + uz * vz) / ((Math.hypot(ux, uz) * Math.hypot(vx, vz)) || 1) < 0.3) m = null; }
     if (m) s.face = Math.atan2(s.x - m[0], s.z - m[1]); /* computer seats face their monitor */
     else if (b) s.face = Math.atan2(b[0] - s.x, b[1] - s.z); /* other chairs face away from the backrest */
     else return;
@@ -251,11 +253,11 @@ const Slides = (() => {
   const LIST = [
     ['title', 'Qualcomm × Arduino Innovation Lab', 'Level 1 · 34 Bach Dang · opening soon'],
     ['renders/2_lab_aerial.jpg', 'The Innovation Lab from above', 'HCMC lab · design visualisation'],
-    ['renders/7_display_wall.jpg', 'Brand display wall', 'HCMC lab · design visualisation'],
+    ['renders/7_display_wall.jpg', 'Qualcomm × Arduino display wall', 'HCMC lab · design visualisation'],
     ['photos-hanoi/hn2.jpg', 'The Qualcomm alcove', 'Design reference · Swinburne Innovation Centre Hanoi'],
     ['renders/10_group_tables.jpg', 'Petal table clusters', 'HCMC lab · design visualisation'],
     ['photos-hanoi/hn6.jpg', 'Petal tables and workspace wall', 'Design reference · Swinburne Innovation Centre Hanoi'],
-    ['renders/9_circuit_wall.jpg', 'Arduino circuit wall', 'HCMC lab · design visualisation'],
+    ['renders/9_circuit_wall.jpg', 'Arduino circuit panel', 'HCMC lab · design visualisation'],
     ['photos-hanoi/hn7.jpg', 'The Arduino circuit wall', 'Design reference · Swinburne Innovation Centre Hanoi'],
     ['title', 'Try the lab challenges', 'Wire It Up at the circuit wall · Edge AI Trainer at the display wall']
   ];
@@ -365,11 +367,17 @@ function findBoards(root) {
 
 /* board shelves on the display wall: pick a board up and turn it in your hands */
 function addShelves() {
-  [[0.95, 'a'], [4.95, 'q']].forEach(([z, k]) => { const f = freeSpot(1.45, z); PROPS.push({ x: f[0], z: f[1], r: 1.2, btn: 'Pick', label: () => k === 'q' ? 'Pick up a Qualcomm board' : 'Pick up an Arduino board', act() { if (!window.DeviceModels) return; freeze(); Props.shelf(() => { S.modal = false; updateHint(); promptTick(); }, k); } }); });
+  [[0.38, 'a'], [4.38, 'q']].forEach(([z, k]) => { const f = freeSpot(1.45, z); PROPS.push({ x: f[0], z: f[1], r: 1.2, btn: 'Pick', label: () => k === 'q' ? 'Pick up a Qualcomm board' : 'Pick up an Arduino board', act() { if (!window.DeviceModels) return; freeze(); Props.shelf(() => { S.modal = false; updateHint(); promptTick(); }, k); } }); });
 }
 
-/* 3D printers on the tools wall: prints grow layer by layer on the bed */
+/* 3D printers on the tools wall: prints grow layer by layer on the bed.
+   Places are in the tools wall's own frame (x into the wall, z along it); placeTools() puts them in the room once LabBuilt has set the wall up */
 const PRINT = { fdm: { x: 2.15, y: 0.835, z: -2.01, s: null }, resin: { x: 2.15, y: 0.865, z: -1.51, s: null } };
+const toolAt = (x, z) => LabBuilt.tools.at(x, z);
+function placeTools() {
+  for (const k in PRINT) { const p = PRINT[k], l = toolAt(p.x - 0.3, p.z), q = toolAt(p.x, p.z); p.label = l; p.x = q[0]; p.z = q[1]; }
+  PRINT_SHELF.spots = PRINT_SHELF.z.map(z => toolAt(PRINT_SHELF.x, z)); for (const k in PRINT_SHELF.ready) PRINT_SHELF.ready[k] = toolAt(...PRINT_SHELF.ready[k]);
+}
 function printShape(kind, mat) {
   const g = new T.Group(), add = (geo, x, y, z, rx, ry) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; g.add(m); return m; };
   if (kind === 'chassis') { add(new T.BoxGeometry(0.15, 0.01, 0.09), 0, 0.005, 0); [[-0.045, 0.034], [0.045, 0.034], [-0.045, -0.034], [0.045, -0.034]].forEach(([x, z]) => add(new T.BoxGeometry(0.03, 0.025, 0.008), x, 0.0225, z)); add(new T.BoxGeometry(0.05, 0.02, 0.04), 0, 0.02, 0); }
@@ -387,8 +395,8 @@ function printLabel() {
 function startPrint(kind, pr, name) {
   const p = PRINT[pr]; if (p.s) return; R.localClippingEnabled = true;
   const plane = new T.Plane(new T.Vector3(0, -1, 0), p.y), mat = new T.MeshStandardMaterial({ color: new T.Color(pr === 'fdm' ? '#19A7AC' : '#b9c2cc').convertSRGBToLinear(), roughness: pr === 'fdm' ? 0.65 : 0.25, clippingPlanes: [plane] });
-  const g = printShape(kind, mat); g.position.set(p.x, p.y, p.z); g.rotation.y = Math.PI / 2; g.scale.setScalar(1.3); scene.add(g); g.updateMatrixWorld(true);
-  const h = new T.Box3().setFromObject(g).max.y - p.y, lab = printLabel(); lab.position.set(p.x - 0.3, 1.5, p.z); scene.add(lab);
+  const g = printShape(kind, mat); g.position.set(p.x, p.y, p.z); g.rotation.y = Math.PI / 2 + LabBuilt.tools.turn; g.scale.setScalar(1.3); scene.add(g); g.updateMatrixWorld(true);
+  const h = new T.Box3().setFromObject(g).max.y - p.y, lab = printLabel(); lab.position.set(p.label[0], 1.5, p.label[1]); scene.add(lab);
   p.s = { g, plane, h, t: 0, dur: pr === 'fdm' ? 28 : 40, name, lab, pct: -1, done: false, mat, kind, pr };
   toast('Printing: ' + name, (pr === 'fdm' ? 'FDM' : 'Resin') + ' printer. You can walk around while it builds up layer by layer.', 2800);
 }
@@ -406,13 +414,13 @@ function tintPrinters(root) {
   root.traverse(o => {
     if (!o.isMesh || o.userData.type !== 72 || !o.material || !o.material.color) return;
     bb.setFromObject(o); bb.getSize(sz); const hex = o.material.color.getHexString();
-    const body = bb.min.y > 0.75 && bb.max.y < 1.3 && sz.x > 0.3 && sz.x < 0.5 && sz.y > 0.3 && sz.z > 0.3 && sz.z < 0.55, smoke = o.material.name === 'printerSmoke', glass = hex === '587a89' || smoke;
+    const body = bb.min.y > 0.75 && bb.max.y < 1.3 && sz.x > 0.3 && sz.x < 0.62 && sz.y > 0.3 && sz.z > 0.3 && sz.z < 0.62, smoke = o.material.name === 'printerSmoke', glass = hex === '587a89' || smoke;
     if (!body && !glass) return;
     o.material = o.material.clone(); Object.assign(o.material, { transparent: true, opacity: smoke ? 0.35 : glass ? 0.12 : 0.62, depthWrite: false }); o.renderOrder = 2;
   });
 }
 function addPrinters(root) {
-  const f = freeSpot(1.4, -1.76), busy = () => ({ fdm: !!PRINT.fdm.s, resin: !!PRINT.resin.s }), ready = () => ['fdm', 'resin'].find(k => PRINT[k].s && PRINT[k].s.done);
+  const f = freeSpot(...toolAt(1.4, -1.76)), busy = () => ({ fdm: !!PRINT.fdm.s, resin: !!PRINT.resin.s }), ready = () => ['fdm', 'resin'].find(k => PRINT[k].s && PRINT[k].s.done);
   PROPS.push({
     x: f[0], z: f[1], r: 1.3, btn: 'Print',
     label() { const r = ready(); if (r) return 'Collect your print: ' + PRINT[r].s.name; const b = busy(); if (b.fdm && b.resin) return 'Both printers are busy'; return b.fdm || b.resin ? 'Start another 3D print' : 'Start a 3D print'; },
@@ -428,7 +436,7 @@ function addPrinters(root) {
 /* light switch by the lab entrance: presentation mode dims the room, screens stay bright */
 let BASE_EXP = 1, dimK = 0;
 function addSwitch() {
-  const x = 0.95, z = -1.9; let wz = null;
+  const x = 1.66, z = -1.9; let wz = null; /* on the wall beside the doorway */
   for (let d = 0; d < 1.2; d += GC) { const i = Math.floor((x - GX0) / GC), j = Math.floor((z - d - GZ0) / GC); if (occWall[j * GW + i]) { wz = z - d; break; } }
   if (wz === null) return;
   const plate = new T.Group(), M = c => new T.MeshStandardMaterial({ color: new T.Color(c).convertSRGBToLinear(), roughness: 0.5 });
@@ -484,23 +492,24 @@ function buildDoors(root) {
     if (!o.isMesh) return; bb.setFromObject(o); const sx = bb.max.x - bb.min.x, sz = bb.max.z - bb.min.z, h = bb.max.y - bb.min.y;
     if (o.userData.kind !== 'door') { let it = false; for (let q = o; q; q = q.parent) if (/^it_/.test(q.name || '')) it = true; if (!it && !o.userData.kind && Math.max(sx, sz, h) < 0.16 && bb.min.y > 0.9 && bb.max.y < 1.1) handles.push(o); return; }
     const op = o.material.opacity; if (op === 0) return;
-    if (o.material.transparent && op < 0.5 && h > 1.5) leaves.push(o);
+    if (o.userData.leaf || (o.material.transparent && op < 0.5 && h > 1.5)) leaves.push(o); /* glass leaves, and the solid one of the Seminar Room corner door */
     else if (h > 1.9 && Math.max(sx, sz) < 0.2 && bb.min.y < 0.05) jambs.push(new T.Vector3((bb.min.x + bb.max.x) / 2, 0, (bb.min.z + bb.max.z) / 2));
     else parts.push(o);
   });
   leaves.forEach(L => {
     const g = L.geometry; g.computeBoundingBox(); const b = g.boundingBox, ax = (b.max.x - b.min.x) >= (b.max.z - b.min.z) ? 'x' : 'z';
     const c = b.getCenter(new T.Vector3()), p1 = c.clone(), p2 = c.clone(); p1[ax] = b.min[ax]; p2[ax] = b.max[ax]; p1.applyMatrix4(L.matrixWorld).setY(0); p2.applyMatrix4(L.matrixWorld).setY(0);
-    let j1 = null, d1 = 9; jambs.forEach(j => { const d = Math.min(j.distanceTo(p1), j.distanceTo(p2)); if (d < d1) { d1 = d; j1 = j; } }); if (!j1 || d1 > 0.35) return;
-    let j2 = null, d2 = 9; jambs.forEach(j => { const d = j.distanceTo(j1); if (j !== j1 && d > 0.5 && d < d2) { d2 = d; j2 = j; } }); if (!j2 || d2 > 2.3) return;
+    const own = L.userData.leaf, at = q => new T.Vector3(q[0], 0, q[1]); /* a door that names its own hinge side and strike side */
+    let j1 = null, d1 = 9; if (own) { j1 = at(own.hinge); d1 = 0; } else jambs.forEach(j => { const d = Math.min(j.distanceTo(p1), j.distanceTo(p2)); if (d < d1) { d1 = d; j1 = j; } }); if (!j1 || d1 > 0.35) return;
+    let j2 = null, d2 = 9; if (own) { j2 = at(own.strike); d2 = 0; } else jambs.forEach(j => { const d = j.distanceTo(j1); if (j !== j1 && d > 0.5 && d < d2) { d2 = d; j2 = j; } }); if (!j2 || d2 > 2.3) return;
     const hinge = j1.distanceTo(p1) < j1.distanceTo(p2) ? p1 : p2, v = (hinge === p1 ? p2 : p1).clone().sub(hinge), dir = j2.clone().sub(j1).setY(0).normalize();
-    let closed = yAng(dir) - yAng(v); closed = Math.atan2(Math.sin(closed), Math.cos(closed)); const open = closed - Math.sign(closed) * Math.PI / 2;
+    let closed = yAng(dir) - yAng(v); closed = Math.atan2(Math.sin(closed), Math.cos(closed)); const open = closed - (Math.abs(closed) < 0.01 ? 1 : Math.sign(closed)) * Math.PI / 2;
     const lb = new T.Box3().setFromObject(L).expandByScalar(0.04), inLeaf = o => { const q = new T.Box3().setFromObject(o); return q.min.x >= lb.min.x && q.max.x <= lb.max.x && q.min.z >= lb.min.z && q.max.z <= lb.max.z; };
     const pivot = new T.Group(); pivot.position.copy(hinge); scene.add(pivot); pivot.updateMatrixWorld(true);
-    [L, ...parts.filter(o => (new T.Box3().setFromObject(o).max.y - new T.Box3().setFromObject(o).min.y) < 0.2 && inLeaf(o)), ...handles.filter(inLeaf)].forEach(m => { m.userData.doorLeaf = true; pivot.attach(m); });
+    [L, ...parts.filter(o => (new T.Box3().setFromObject(o).max.y - new T.Box3().setFromObject(o).min.y) < (o.userData.onLeaf ? 2 : 0.2) && inLeaf(o)), ...handles.filter(inLeaf)].forEach(m => { m.userData.doorLeaf = true; pivot.attach(m); });
     const d = { pivot, hinge, v, len: v.length(), closed, open, a: open, target: open }; pivot.rotation.y = open; DOORS.push(d); /* doors start open: the floor feels open; any door can be shut */
     const key = [j1, j2].map(j => j.x.toFixed(2) + ',' + j.z.toFixed(2)).sort().join('|'); let w = DOORWAYS.find(x => x.key === key);
-    if (!w) { const mid = j1.clone().add(j2).multiplyScalar(0.5), n = new T.Vector3(-dir.z, 0, dir.x); w = { key, mid, n, leaves: [], open: true, room: ZNAME[zoneAt(mid.x + n.x * 0.9, mid.z + n.z * 0.9)] || ZNAME[zoneAt(mid.x - n.x * 0.9, mid.z - n.z * 0.9)] || '' }; DOORWAYS.push(w); }
+    if (!w) { const mid = j1.clone().add(j2).multiplyScalar(0.5), n = new T.Vector3(-dir.z, 0, dir.x); w = { key, mid, n, leaves: [], open: true, room: (own && own.room) || ZNAME[zoneAt(mid.x + n.x * 0.9, mid.z + n.z * 0.9)] || ZNAME[zoneAt(mid.x - n.x * 0.9, mid.z - n.z * 0.9)] || '' }; DOORWAYS.push(w); }
     w.leaves.push(d);
   });
   doorRaster();
@@ -528,17 +537,17 @@ const downRay = new T.Raycaster();
 function topAt(x, z, from) { downRay.set(new T.Vector3(x, from || 1.6, z), new T.Vector3(0, -1, 0)); const h = downRay.intersectObjects(pickMeshes, false)[0]; return h ? h.point.y : 0.005; }
 
 /* ---------- finished 3D prints: out on the counter, then on display ---------- */
-const PRINT_SHELF = { x: 1.97, z: [-1.02, -0.87, -0.72], ready: { fdm: [2.02, -1.2], resin: [2.28, -1.2] } }; /* the clear stretch of the tools-wall counter, past the resin printer */
+const PRINT_SHELF = { x: 1.97, z: [-1.02, -0.87, -0.72], ready: { fdm: [2.02, -1.2], resin: [2.28, -1.2] } }; /* the clear stretch of the tools-wall counter, past the resin printer (same frame as PRINT) */
 function readyRing() { const m = new T.Mesh(new T.RingGeometry(0.07, 0.1, 32), new T.MeshBasicMaterial({ color: new T.Color('#F2A93B'), transparent: true, opacity: 0.8, depthWrite: false })); m.rotation.x = -Math.PI / 2; return m; }
 function presentPrint(k, s) {
   const [x, z] = PRINT_SHELF.ready[k], y = topAt(x, z); s.mat.clippingPlanes = []; s.mat.needsUpdate = true; s.mat.emissive = s.mat.color.clone().multiplyScalar(0.25);
   s.g.position.set(x, y + 0.002, z); s.g.scale.setScalar(1.6); s.ring = readyRing(); s.ring.position.set(x, y + 0.004, z); scene.add(s.ring);
-  s.lab.position.set(x - 0.1, y + (k === 'fdm' ? 0.4 : 0.62), z); /* two ready labels never overlap */
+  s.lab.position.set(x + 0.1, y + (k === 'fdm' ? 0.4 : 0.62), z); /* two ready labels never overlap */
 }
 function showPrints() {
   scene.children.filter(o => o.userData.printShow).forEach(o => scene.remove(o));
   (SAVE.prints || []).slice(-3).forEach((q, i) => { const mat = new T.MeshStandardMaterial({ color: new T.Color(q.pr === 'fdm' ? '#19A7AC' : '#b9c2cc').convertSRGBToLinear(), roughness: q.pr === 'fdm' ? 0.65 : 0.25 });
-    const g = printShape(q.kind, mat), z = PRINT_SHELF.z[i]; g.position.set(PRINT_SHELF.x, topAt(PRINT_SHELF.x, z) + 0.002, z); g.rotation.y = Math.PI / 2; g.scale.setScalar(1.3); g.userData.printShow = true; scene.add(g); });
+    const g = printShape(q.kind, mat), [x, z] = PRINT_SHELF.spots[i]; g.position.set(x, topAt(x, z) + 0.002, z); g.rotation.y = Math.PI / 2 + LabBuilt.tools.turn; g.scale.setScalar(1.3); g.userData.printShow = true; scene.add(g); });
 }
 
 /* ---------- small objects made in the lab: coffee cups, and name tags kept from older saves ---------- */
@@ -560,9 +569,9 @@ function unfreeze() { S.modal = false; updateHint(); promptTick(); }
 function gameResult(id, st) { if (st > (SAVE.mini[id] || 0)) { SAVE.mini[id] = st; persist(); } renderObjectives(); renderBadges(); }
 function addGames() {
   const at = (x, z) => freeSpot(x, z), rowAt = (s, n) => [AI_ROW.M1[0] + AI_ROW.D[0] * s + AI_ROW.N[0] * n, AI_ROW.M1[1] + AI_ROW.D[1] * s + AI_ROW.N[1] * n];
-  /* AI compute row and the Qualcomm alcove: the machines and Model Match */
-  { const f = at(...rowAt(2.5, 1.55)); PROPS.push({ x: f[0], z: f[1], r: 1.2, btn: 'Look', label: () => 'Compare the AI computers', act() { openSpecs('pc'); } }); }
-  { const f = at(-2.37, -1.05); PROPS.push({ x: f[0], z: f[1], r: 1.1, btn: 'Look', label: () => 'Inspect: Mac Studio and ASUS Ascent GX10', act() { openSpecs('gx10'); } }); }
+  /* AI compute row and the window desks: the machines and Model Match */
+  { const f = at(...rowAt(4.3, 1.55)); PROPS.push({ x: f[0], z: f[1], r: 1.2, btn: 'Look', label: () => 'Compare the AI computers', act() { openSpecs('pc'); } }); }
+  [[-2.97, 'Mac Studio', 'studio'], [-0.31, 'ASUS Ascent GX10', 'gx10']].forEach(([x, n, id]) => { const f = at(x, -1.05); PROPS.push({ x: f[0], z: f[1], r: 0.9, btn: 'Look', label: () => 'Inspect: ' + n, act() { openSpecs(id); } }); });
   /* Seminar Room lectern: Edge AI Quiz */
   { const f = at(9.7, -0.9); PROPS.push({ x: f[0], z: f[1], r: 1.3, btn: 'Quiz', label: () => 'Run the Edge AI Quiz from the lectern', act() { if (!window.Fun) return; freeze(); Fun.quiz({ onResult: st => gameResult('quiz', st), onClose: unfreeze }); } }); }
   /* Applied Research kiosk: Sensor Tap */
@@ -574,7 +583,7 @@ function addGames() {
 }
 
 /* ---------- lost Modulinos: eight hidden round the floor ---------- */
-const HUNT = [['lab-mat', -5.0, 5.3], ['lab-row', ...[-7.028 + 0.2606 * 5.44 + 0.9654 * 0.3, 3.9375 - 0.9654 * 5.44 + 0.2606 * 0.3]], ['sem-lectern', 10.35, -0.9], ['sem-shelf', 2.75, 4.2], ['ar-beanbag', 12.5, -10.0], ['ar-counter', 5.15, -7.0], ['lec-table', -7.5, -8.75], ['corridor-lift', -0.7, -4.15]];
+const HUNT = [['lab-mat', -4.5, 5.85], ['lab-row', ...[-7.028 + 0.2606 * 5.33 + 0.9654 * 0.3, 3.9375 - 0.9654 * 5.33 + 0.2606 * 0.3]], ['sem-lectern', 10.35, -0.9], ['sem-shelf', 2.75, 4.2], ['ar-beanbag', 12.5, -10.0], ['ar-counter', 5.15, -7.0], ['lec-table', -7.5, -8.75], ['corridor-lift', -0.7, -4.15]];
 const huntItems = [];
 function modulino() { const g = new T.Group(), pcb = new T.Mesh(new T.BoxGeometry(0.07, 0.008, 0.07), new T.MeshStandardMaterial({ color: new T.Color('#1d4fd1').convertSRGBToLinear(), roughness: 0.5 }));
   const qw = new T.MeshStandardMaterial({ color: new T.Color('#f2f2f2').convertSRGBToLinear(), roughness: 0.4 }); [-0.024, 0.024].forEach(x => { const q = new T.Mesh(new T.BoxGeometry(0.016, 0.01, 0.012), qw); q.position.set(x, 0.009, -0.028); g.add(q); });
@@ -663,13 +672,13 @@ function buildMarkers() {
     const col = st.game || st.mini ? '#F2A93B' : '#19A7AC';
     const ring = new T.Mesh(new T.RingGeometry(0.42, 0.52, 40), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(st.x, 0.04, st.z); scene.add(ring);
-    const sp = labelSprite(st.n + ' · ' + st.t.replace('Wall workspace alcoves', 'Workspace alcoves').replace('Tools wall and 3D printers', 'Tools wall'), col); sp.position.set(st.x, 2.15, st.z); scene.add(sp);
+    const sp = labelSprite(st.n + ' · ' + st.t.replace('Qualcomm × Arduino display wall', 'Display wall').replace('Tools wall and 3D printers', 'Tools wall'), col); sp.position.set(st.x, 2.15, st.z); scene.add(sp);
     markers.push({ st, ring, sp });
   });
 }
 
 /* ---------- small 3D car that appears on the test mat after a successful build ---------- */
-let car3d = null, carSpot = { x: 1.0, z: 4.1, r: 0.8 };
+let car3d = null, carSpot = { x: -5.1, z: 3.95, r: 0.8 };
 function buildCarSpot() {
   const t = STATIONS.find(s => s.game); if (!t) return; carSpot = { x: t.hx, z: t.hz, r: 0.8 };
   /* the parked car drives a circle: move the circle to the nearest spot where it touches no furniture */

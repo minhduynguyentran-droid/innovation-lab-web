@@ -361,7 +361,7 @@ const zone = () => A.zoneAt(A.P.x, A.P.z);
 const cup = () => carry().some(i => /^x:cup/.test(i));
 const free = (x, z) => { const c = nearFree(...cellOf(x, z)); return c ? { x: NAV.x0 + (c[0] + 0.5) * NAV.c, z: NAV.z0 + (c[1] + 0.5) * NAV.c } : { x, z }; };
 const seatOf = m => { const s = A.SEATS.find(k => k.machine === m); return s ? free(s.x, s.z) : st('ai'); };
-const CONTROLS = () => free(0.95, -1.35), CART = () => free(-5.15, 4.55), COFFEE = () => free(-7.0, -9.7), PRINTERS = () => free(1.75, -1.75), BENCH = () => { const b = window.Interact && Interact._bench && Interact._bench(); return b ? free(b.x, b.z) : st('work'); };
+const CONTROLS = () => free(1.66, -1.4), CART = () => free(-5.7, 4.25), COFFEE = () => free(-7.0, -9.7), PRINTERS = () => free(-5.6, 2.5), BENCH = () => { const b = window.Interact && Interact._bench && Interact._bench(); return b ? free(b.x, b.z) : st('work'); };
 const huntLeft = () => A.HUNT.filter(h => !(A.SAVE.hunt || []).includes(h[0]));
 
 const MISSIONS = [
@@ -374,7 +374,7 @@ const MISSIONS = [
       { t: 'Pick up a part from the parts cart', at: CART, ok: () => carry().some(i => !/^x:/.test(i)) },
       { t: 'Show it to Minh by the lab door', at: () => who('minh'), ok: () => carry().length > 0 && near(who('minh'), 1.9) }],
     end: ['Minh', 'Nice pick. You will fit right in here.'] },
-  { id: 'demo', n: 'Demo day', by: 'thu', at: () => free(-4.9, 2.2), tod: 13.4, wx: 0, after: 'first',
+  { id: 'demo', n: 'Demo day', by: 'thu', at: () => free(-4.4, -1.4), tod: 13.4, wx: 0, after: 'first',
     brief: 'Industry partners visit this afternoon. Get the lab ready for the AI demo.',
     say: [['Thu', 'Our industry partners arrive at two. We need the lab ready for the AI demo.'], ['Thu', 'QR poster on the LED wall, the big model running on the GX10, and a coffee for our guest in the Seminar Room.']],
     steps: [
@@ -383,7 +383,7 @@ const MISSIONS = [
       { t: 'Make a coffee in the CS Lecturers Room', at: COFFEE, ok: cup },
       { t: 'Bring the coffee to Elena in the Seminar Room', at: () => who('elena'), ok: () => cup() && near(who('elena'), 2.2) }],
     end: ['Elena', 'Perfect timing. The partners are on their way up.'] },
-  { id: 'rush', n: 'Rush order', by: 'ben', at: () => free(1.2, -2.0), tod: 16.9, wx: 0, after: 'demo',
+  { id: 'rush', n: 'Rush order', by: 'ben', at: () => free(-4.6, 1.6), tod: 16.9, wx: 0, after: 'demo',
     brief: 'A capstone team needs a working prototype before the sun goes down.',
     say: [['Ben', 'A capstone team needs a prototype before tonight. Can you help?'], ['Ben', 'Grab a board and a Modulino from the parts cart, build it at the Maker bench, then make a case for it.']],
     steps: [
@@ -402,7 +402,7 @@ const MISSIONS = [
         ok: m => !m.base.huntLeft || (A.SAVE.hunt || []).length > m.base.hunt, skip: m => !m.base.huntLeft },
       { t: 'Set presentation lighting at the room controls', at: CONTROLS, ok: () => !!A.S.dim }],
     end: ['Lukas', 'All quiet. Thanks for staying late.'] },
-  { id: 'road', n: 'Road test', by: 'ben', at: () => free(1.0, 3.0), tod: 10.2, wx: 0, after: 'night',
+  { id: 'road', n: 'Road test', by: 'ben', at: () => free(-4.2, 2.35), tod: 10.2, wx: 0, after: 'night',
     brief: 'The finale: build a smart car and take it for a drive on the test mat.',
     say: [['Ben', 'Last one. The robot test zone is free this morning.'], ['Ben', 'Build a smart car at the workbench, pass the road test, then drive it round the mat.']],
     steps: [
@@ -424,10 +424,10 @@ function questGivers() {
 }
 /* what the GPS leads to: a waypoint set on the map, the mission step, the next mission, then the current quest */
 const QT = {
-  tour: [() => { const z = ['z1a', 'z1b', 'z2', 'z3'].find(k => !A.SAVE.visited.includes(k)); return z ? free(...zoneMid[z]) : null; }, () => who('thu'), () => free(2.0, 2.6)],
-  boards: [() => free(1.6, 2.6), () => free(1.6, 2.6), CART], compute: [() => seatOf('Workstation PC'), () => seatOf('Mac mini'), () => seatOf('ASUS Ascent GX10')],
-  maker: [CART, BENCH, BENCH], tech: [CONTROLS, CONTROLS, CONTROLS], book: [() => free(2.0, -3.3), () => { const b = IX().book; return b && b.x !== undefined ? free(b.x, b.z) : st('ai'); }],
-  vr: [() => free(1.6, 3.4), () => free(1.6, 3.4)], photo: [() => who('minh'), () => who('minh')]
+  tour: [() => { const z = ['z1a', 'z1b', 'z2', 'z3'].find(k => !A.SAVE.visited.includes(k)); return z ? free(...zoneMid[z]) : null; }, () => who('thu'), () => free(1.6, 2.0)],
+  boards: [() => free(1.6, 2.0), () => free(1.6, 2.0), CART], compute: [() => seatOf('Workstation PC'), () => seatOf('Mac mini'), () => seatOf('ASUS Ascent GX10')],
+  maker: [CART, BENCH, BENCH], tech: [CONTROLS, CONTROLS, CONTROLS], book: [() => free(2.2, -3.4), () => { const b = IX().book; return b && b.x !== undefined ? free(b.x, b.z) : st('ai'); }],
+  vr: [() => free(1.6, 3.1), () => free(1.6, 3.1)], photo: [() => who('minh'), () => who('minh')]
 };
 function currentTarget() {
   if (GPS.custom) return { kind: 'way', key: 'way', x: GPS.custom.x, z: GPS.custom.z, label: 'Waypoint' };
@@ -600,7 +600,7 @@ function init(api) {
   A = api; T = api.T;
   for (const k in DEF) if (A.SET[k] === undefined) A.SET[k] = DEF[k];
   for (const k in A.ZPOLY) { const p = A.ZPOLY[k]; let x = 0, z = 0; p.forEach(q => { x += q[0]; z += q[1]; }); zoneMid[k] = [x / p.length, z / p.length]; }
-  zoneMid.z1a = [-1.2, 0.6]; zoneMid.z1b = [8.4, 1.4]; /* nudged to open floor */
+  zoneMid.z1a = [-1.8, 2.3]; zoneMid.z1b = [8.4, 1.4]; /* nudged to open floor */
   buildNav(); setupSky(); try { buildReflector(); } catch (e) { console.warn('Floor reflection skipped', e); }
   buildGuides(); buildMarkers(); buildUi(); apply(); weatherTick(0); clockHud();
 }

@@ -10,7 +10,7 @@
    7. Seminar Room: the front row of desks left the presenter about 0.8 m: removed.
    8. Lab entrance: hazard-striped door posts replaced with the teal trim used elsewhere; the sign is redrawn from the official logo files.
    9. Qualcomm × Arduino showcase (3 Dec 2026): cabinet fronts, alcove shelves and header graphics rebuilt, product cards with real photos (see showcase()).
-   Plus the corridor window behind the Qualcomm column (hidden from the lab, crossed by the column outside): plain wall.
+  10. Workspace wall (22 Dec 2026): the real glass window is open again, with low desks under it and no niches or tall shelves (see windowWall()).
    window.LabFixes.apply(scene) is called by LabMerge before LabPCs. */
 (function () {
 'use strict';
@@ -32,17 +32,49 @@ function clad(col, white, teal) {
   [[0, d / 2 + 0.01, 0.2, 0.02], [0, -d / 2 - 0.01, 0.2, 0.02], [w / 2 + 0.01, 0, 0.02, 0.2], [-w / 2 - 0.01, 0, 0.02, 0.2]].forEach(([dx, dz, sx, sz]) =>
     addWorld(col.parent, box(sx, CEIL - 0.12, sz, teal, cx + dx, CEIL / 2, cz + dz, 'column_stripe')));
 }
-function plainWall(sc) {
-  const gone = []; let below = null;
+/* Workspace wall (22 Dec 2026): the corridor wall behind the workspace has a real glass window, 1.4 m wide with its sill at 1.0 m. The old design
+   covered it with two arched niches, tall shelves and a lit bay sign. All of that is gone: three low desks (under 0.8 m) stand along the wall, nothing
+   stands in front of the glass, and only the solid wall on each side carries a flat printed film. The structural column hides the left part of the
+   window, so the frame is closed against the column. The box under the ceiling, with its blue light and Qualcomm sign, stays above the glass. */
+const WIN = { x0: -3.44, x1: -2.66, y0: 1.0, y1: 1.9 }; /* the visible glass, right of the column */
+function moveX(o, test, to) {
+  const g = o.geometry = o.geometry.clone(), P = g.attributes.position, mw = o.matrixWorld, inv = mw.clone().invert(), v = new T.Vector3();
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(mw); if (test(v.x)) { v.z += (to - v.x) * 0.009; v.x = to; v.applyMatrix4(inv); P.setXYZ(i, v.x, v.y, v.z); } }
+  P.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere();
+}
+function film(w, h, lines, seed) {
+  const F = canvasMat(1400, Math.round(1400 * h / w)), W = F.c.width, H = F.c.height;
+  const draw = () => {
+    const x = F.x, g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0E6F78'); g.addColorStop(0.55, '#13246B'); g.addColorStop(1, '#0B1640'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    circuitLines(x, W, H, seed); circuitLines(x, W, H, seed * 7 + 3);
+    /* the words stay in the upper half: monitors stand in front of the lower half */
+    const step = H * 0.5 / lines.length, px = Math.min(step * 0.86, 150); x.textBaseline = 'middle'; x.textAlign = 'left';
+    lines.forEach((t, i) => { const last = i === lines.length - 1; x.fillStyle = last ? '#9FDDE0' : '#fff'; x.font = (last ? 600 : 300) + ' ' + Math.round(px) + 'px Barlow, "Helvetica Neue", Arial, sans-serif'; x.fillText(t, W * 0.08, H * 0.07 + step * (i + 0.5)); });
+    F.t.needsUpdate = true;
+  };
+  draw(); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('300 100px Barlow'), document.fonts.load('600 100px Barlow')]).then(draw, () => {});
+  return new T.Mesh(new T.PlaneGeometry(w, h), F.m);
+}
+function windowWall(sc, itemsOf) {
+  const left = itemsOf(73)[0], right = itemsOf(75)[0]; if (!left || !right) return;
+  /* niches, shelves, posts, printed backs, letters and the bay sign: everything above monitor height except the two back boards */
+  const board = {};
+  [left, right].forEach((it, k) => { const gone = []; it.traverse(o => { if (!o.isMesh) return; const b = bbox(o); if (b.max.y > 2.5 && b.min.y < 0.1) board[k] = o; else if (b.max.y > 1.3) gone.push(o); }); gone.forEach(drop); });
+  /* the right board covered the glass: it now starts beside the frame */
+  if (board[1]) moveX(board[1], x => x < WIN.x1 + 0.09, WIN.x1 + 0.09);
+  /* the frame is closed against the column instead of running on behind it */
+  let frame = null, par = null;
   sc.traverse(o => {
     if (!o.isMesh || o.userData.kind !== 'wall') return; const b = bbox(o);
-    if (b.min.x < -4.15 || b.max.x > -2.57 || b.min.z < -2.65 || b.max.z > -2.3) return;
-    if (b.min.y > 0.9 && b.max.y < 1.97) gone.push(o); /* glass, frame and sill */
-    else if (b.min.y < 0.01 && Math.abs(b.max.y - 1) < 0.02) below = o; /* the wall under the window */
+    if (b.min.x < -4.15 || b.max.x > -2.57 || b.min.z < -2.65 || b.max.z > -2.3 || b.min.y < 0.9 || b.max.y > 1.97) return;
+    if (b.max.x < WIN.x0) { frame = o; return; }
+    if (b.min.x < WIN.x0) moveX(o, x => x < WIN.x0 - 0.02, WIN.x0 - 0.02);
   });
-  if (!below || !gone.length) return;
-  const b = bbox(below);
-  gone.forEach(drop); addWorld(below.parent, box(b.max.x - b.min.x, 0.9, b.max.z - b.min.z, below.material, (b.min.x + b.max.x) / 2, 1.45, (b.min.z + b.max.z) / 2, 'wall_plain', 'wall'));
+  if (frame) { const b = bbox(frame); par = frame.parent; addWorld(par, box(0.05, b.max.y - b.min.y, b.max.z - b.min.z, frame.material, WIN.x0 + 0.025, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2 + 0.005, 'wall_window_post', 'wall')); drop(frame); }
+  [[0, ['CONNECT', 'COLLABORATE', 'CREATE', 'IMPACT'], 11], [1, ['THINK BIG', 'START SMALL', 'SCALE FAST'], 23]].forEach(([k, lines, seed]) => {
+    if (!board[k]) return; const b = bbox(board[k]), w = b.max.x - b.min.x - 0.04, y0 = 0.79, y1 = 2.11, m = film(w, y1 - y0, lines, seed);
+    m.rotation.y = -0.009; m.position.set((b.min.x + b.max.x) / 2, (y0 + y1) / 2, b.max.z - 0.009 * w / 2 + 0.004); m.name = 'window_film'; m.updateMatrixWorld(true); addWorld(board[k].parent, m); m.castShadow = false;
+  });
 }
 function signTexture(o) {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 444; const x = c.getContext('2d'), old = o.material.map;
@@ -201,7 +233,7 @@ function apply(sc) {
   sc.updateMatrixWorld(true);
   const N = {}, items = []; sc.traverse(o => { if (o.name) { if (!N[o.name]) N[o.name] = o; if (/^it_\d+_/.test(o.name)) items.push(o); } });
   const itemsOf = t => items.filter(o => new RegExp('^it_' + t + '_').test(o.name));
-  plainWall(sc);
+  if (!window.LabBuilt) windowWall(sc, itemsOf); /* 10 */
   /* 1 and 3: Qualcomm column cladding to the ceiling, side strips gone */
   const qc = itemsOf(78)[0]; let white = null, teal = null;
   if (qc) {

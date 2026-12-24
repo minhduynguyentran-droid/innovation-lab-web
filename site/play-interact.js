@@ -3,7 +3,7 @@
    play.js owns the world and calls Interact.init(api) once the lab is ready, Interact.tick(dt, now) every frame.
    - Part bins: inspect lab hardware up close (photo, specs, what it is for, student projects) and pick parts up.
    - Carrying: up to three parts; the newest one is in the visitor's hand. Q (or the Drop button) puts it down.
-   - Maker bench (workspace alcove): put parts on the bench and build small projects from real lab hardware.
+   - Maker bench (the desk under the glass window): put parts on the bench and build small projects from real lab hardware.
    - Workstation demos: sitting at an AI computer plays a short demo on its monitor.
    - Room controls (by the lab door): lights, and the big screens and LED wall (slideshow, QR poster or off).
    - VR headset (display wall counter): a first-person walk on a giant UNO Q, find its three main chips.
@@ -78,8 +78,8 @@ function vrHeadset() {
 
 /* ---------- part bins: inspect up close and pick up ---------- */
 const BINS = [
-  { id: 'qc', n: 'Qualcomm demo counter', where: 'display wall counter', items: ['ventuno', 'unoq4', 'cam', 'psu65'], spots: [[2.34, 2.05], [2.34, 2.45], [2.34, 2.85], [2.34, 3.22]], from: [1.55, 2.65], tray: [2.34, 2.63, 0.24, 1.35] },
-  { id: 'cart', n: 'Parts cart', where: 'parts cart at the south end of the AI row', items: ['r4wifi', 'unoq2', 'nanoesp', 'm_thermo', 'm_px', 'm_dist', 'm_buzz', 'm_btn', 'm_move', 'm_knob'], cart: [-5.6, 4.95] }
+  { id: 'qc', n: 'Qualcomm demo counter', where: 'display wall counter', items: ['ventuno', 'unoq4', 'cam', 'psu65'], spots: [[2.34, 1.48], [2.34, 1.88], [2.34, 2.28], [2.34, 2.65]], from: [1.55, 2.08], tray: [2.34, 2.06, 0.24, 1.35] },
+  { id: 'cart', n: 'Parts cart', where: 'parts cart in the corner by the tools wall', items: ['r4wifi', 'unoq2', 'nanoesp', 'm_thermo', 'm_px', 'm_dist', 'm_buzz', 'm_btn', 'm_move', 'm_knob'], cart: [-6.2, 4.65] }
 ];
 /* a rolling parts cart: boards on the back of the top shelf, Modulinos in a row at the front, coloured bins below */
 function buildCart(b) {
@@ -89,7 +89,7 @@ function buildCart(b) {
   [0.12, 0.47, H].forEach(y => { const s = new THREE.Mesh(new THREE.BoxGeometry(W, 0.02, D), shelf); s.position.y = y - 0.01; g.add(s); });
   const lip = new THREE.Mesh(new THREE.BoxGeometry(W, 0.05, 0.01), M('#19A7AC', 0.5)); lip.position.set(0, H + 0.015, D / 2 - 0.005); g.add(lip);
   ['#19A7AC', '#7C8CF8', '#F2A93B', '#E0607E'].forEach((c, i) => { const bin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.3), M(c, 0.6)); bin.position.set(-0.235 + i * 0.157, 0.52, 0); g.add(bin); const b2 = bin.clone(); b2.position.y = 0.17; g.add(b2); });
-  const a = Math.atan2(-4.0 - cx, 3.4 - cz); g.rotation.y = a; g.position.set(cx, 0, cz); A.scene.add(g); g.updateMatrixWorld(true);
+  const a = Math.atan2(-4.4 - cx, 3.2 - cz); g.rotation.y = a; g.position.set(cx, 0, cz); A.scene.add(g); g.updateMatrixWorld(true);
   b.items.forEach((id, i) => { const mod = /^m_/.test(id), k = mod ? i - 3 : i, lx = mod ? -0.255 + k * 0.085 : -0.2 + k * 0.2, lz = mod ? 0.11 : -0.08;
     const m = part(id); const v = new THREE.Vector3(lx, H + 0.002, lz).applyMatrix4(g.matrixWorld); m.position.copy(v); m.rotation.y = a + (mod ? 0 : 0.2); A.scene.add(m); });
   block(cx, cz, 0.3);
@@ -119,7 +119,7 @@ function openBin(b, sel) {
     if (!x.insp.includes(sel)) { x.insp.push(sel); save(); event(); }
     $('#ixB').innerHTML = `<div class="ix-bin"><div class="ix-tiles">${b.items.map(id => `<button data-id="${id}" class="${id === sel ? 'on' : ''}"><span><img src="photos/${id}.jpg" alt="" onerror="this.style.visibility='hidden'"></span><b>${esc(short(id))}</b>${x.insp.includes(id) ? '<i>✓</i>' : ''}</button>`).join('')}</div>
       <div class="ix-det"><div class="ix-ph"><img src="photos/${sel}.jpg" alt=""></div><div class="ix-txt"><div class="kick">${esc(d.sku || '')}</div><h3>${esc(d.n)}</h3><p>${esc(d.s || '')}</p>
-      <div class="ix-row"><button class="btn btn-p" id="ixPick" ${have >= 3 ? 'disabled' : ''}>${have >= 3 ? 'Hands full (3 parts)' : 'Pick it up'}</button><span class="mut">${have ? 'Carrying: ' + carry.map(short).map(esc).join(', ') : 'Carry parts to the Maker bench in the workspace alcoves to build something.'}</span></div>
+      <div class="ix-row"><button class="btn btn-p" id="ixPick" ${have >= 3 ? 'disabled' : ''}>${have >= 3 ? 'Hands full (3 parts)' : 'Pick it up'}</button><span class="mut">${have ? 'Carrying: ' + carry.map(short).map(esc).join(', ') : 'Carry parts to the Maker bench under the window to build something.'}</span></div>
       <table class="ix-sp">${specRows(d)}</table>${d.u ? `<h4>What it is for</h4><p class="mut">${esc(d.u)}</p>` : ''}
       ${(d.pj || []).length ? `<h4>Student projects</h4><ul>${d.pj.slice(0, 3).map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
       </div></div></div>`;
@@ -191,7 +191,7 @@ function give(id) { const i = carry.lastIndexOf(id); if (i < 0) return false; ca
 function drink() { if (!A.S.playing || A.S.modal || A.S.vr) return; if (window.Life) Life.drink(); }
 function removeDrop(pr) { A.scene.remove(pr.m); A.scene.remove(pr.ring); const i = A.PROPS.indexOf(pr); if (i >= 0) A.PROPS.splice(i, 1); const j = drops.indexOf(pr); if (j >= 0) drops.splice(j, 1); A.promptTick(); }
 
-/* ---------- Maker bench: the plain-monitor alcove desk ---------- */
+/* ---------- Maker bench: the desk under the glass window, which has no monitor ---------- */
 let bench = null;
 const RECIPES = [
   { id: 'plant', n: 'Plant monitor', d: 'Reads temperature and humidity and shows a green, amber or red bar on the Pixels.', need: [['qwiic'], ['m_thermo'], ['m_px']] },
@@ -205,13 +205,12 @@ const needName = n => n[0] === 'qwiic' ? 'A board with a Qwiic connector (UNO R4
 const needOk = (n, id) => n[0] === 'qwiic' ? QWIIC.includes(id) && id !== 'ventuno' : n.includes(id);
 function canBuild(r, list) { const left = list.slice(), use = []; for (const n of r.need) { const i = left.findIndex(id => needOk(n, id)); if (i < 0) return null; use.push(left.splice(i, 1)[0]); } return use; }
 function buildBench() {
-  const s = A.SEATS.filter(q => q.pc && !q.machine).sort((a, b) => Math.hypot(a.x + 4.8, a.z + 1.6) - Math.hypot(b.x + 4.8, b.z + 1.6))[0]; if (!s) return;
+  const s = A.SEATS.filter(q => !q.pc).sort((a, b) => Math.hypot(a.x + 1.54, a.z + 1.38) - Math.hypot(b.x + 1.54, b.z + 1.38))[0]; if (!s || Math.hypot(s.x + 1.54, s.z + 1.38) > 0.6) return;
   s.npc = true; /* the bench uses this chair: no sit prompt here */
-  const mon = A.MONITORS.find(m => !m[2] && Math.hypot(m[0] - s.x, m[1] - s.z) < 1.2), mx = mon ? mon[0] : s.x, mz = mon ? mon[1] : s.z - 0.6;
-  const dx = s.x - mx, dz = s.z - mz, L = Math.hypot(dx, dz) || 1, nx = dx / L, nz = dz / L; /* from the monitor towards the chair */
-  bench = { x: s.x, z: s.z, seat: s, nx, nz, ax: -nz, az: nx, cx: mx + nx * 0.3, cz: mz + nz * 0.3, group: new THREE.Group() };
+  const nx = 0, nz = 1; /* from the window towards the chair */
+  bench = { x: s.x, z: s.z, seat: s, nx, nz, ax: -nz, az: nx, cx: s.x - 0.08, cz: s.z - 0.57, group: new THREE.Group() };
   bench.y = A.topAt(bench.cx, bench.cz, 1.3); A.scene.add(bench.group);
-  const sg = sign('Maker bench', 'build with real lab parts', 0.36, '#F2A93B'); sg.position.set(mx + nx * 0.12 + bench.ax * 0.5, 1.28, mz + nz * 0.12 + bench.az * 0.5); A.scene.add(sg);
+  const sg = sign('Maker bench', 'build with real lab parts', 0.36, '#F2A93B'); sg.position.set(s.x - 0.02, bench.y + 0.09, s.z - 0.8) /* below the window sill */; A.scene.add(sg);
   A.PROPS.push({ x: s.x, z: s.z, r: 1.15, btn: 'Build', label: () => carry.some(id => !/^x:/.test(id)) ? 'Put your parts on the Maker bench' : 'Open the Maker bench', act() { const ps = carry.filter(id => !/^x:/.test(id)); if (ps.length) { const keep = carry.filter(id => /^x:/.test(id)); carry.length = 0; carry.push(...keep); toBench(ps); showHeld(); hud(); } openBench(); } });
   drawBench();
 }
@@ -219,9 +218,9 @@ function toBench(ids) { const b = X().bench; b.push(...ids); while (b.length > 8
 function drawBench() {
   if (!bench) return; const g = bench.group; while (g.children.length) g.remove(g.children[0]);
   const list = X().bench, shown = X().shown && RECIPES.find(r => r.id === X().shown);
-  list.forEach((id, i) => { const m = part(id), k = (i % 4) - 1.5, row = Math.floor(i / 4); m.position.set(bench.cx + bench.ax * k * 0.17 + bench.nx * (0.06 - row * 0.12), bench.y + 0.002, bench.cz + bench.az * k * 0.17 + bench.nz * (0.06 - row * 0.12)); m.rotation.y = Math.atan2(bench.nx, bench.nz); g.add(m); });
+  list.forEach((id, i) => { const m = part(id), k = (i % 4) - 1.5, row = Math.floor(i / 4); m.position.set(bench.cx + bench.ax * k * 0.15 + bench.nx * (0.06 - row * 0.12), bench.y + 0.002, bench.cz + bench.az * k * 0.15 + bench.nz * (0.06 - row * 0.12)); m.rotation.y = Math.atan2(bench.nx, bench.nz); g.add(m); });
   if (shown) { const p = new THREE.Group(); (X().shownParts || []).forEach((id, i) => { const m = part(id); m.position.set((i - 1) * 0.07, 0, 0); p.add(m); }); const glow = new THREE.Mesh(new THREE.RingGeometry(0.13, 0.15, 32), new THREE.MeshBasicMaterial({ color: col('#3DDC84'), transparent: true, opacity: 0.7, depthWrite: false })); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.003; p.add(glow);
-    p.position.set(bench.cx - bench.ax * 0.42 - bench.nx * 0.02, bench.y + 0.002, bench.cz - bench.az * 0.42 - bench.nz * 0.02); p.rotation.y = Math.atan2(bench.nx, bench.nz); g.add(p);
+    p.position.set(bench.cx - bench.ax * 0.38 - bench.nx * 0.02, bench.y + 0.002, bench.cz - bench.az * 0.38 - bench.nz * 0.02); p.rotation.y = Math.atan2(bench.nx, bench.nz); g.add(p);
     const sg = sign(shown.n, 'built here', 0.24, '#3DDC84'); sg.position.set(p.position.x, bench.y + 0.16, p.position.z); g.add(sg); }
 }
 function openBench(msg) {
@@ -229,7 +228,7 @@ function openBench(msg) {
   const draw = note => {
     const x = X(), list = x.bench;
     const warn = list.includes('nanoesp') && !list.some(id => QWIIC.includes(id) && id !== 'ventuno') ? `<p class="ix-warn">Modulinos plug into a Qwiic connector, and the Nano ESP32 has none on the board. Use the UNO R4 WiFi or an UNO Q for Modulino projects.</p>` : '';
-    $('#ixB').innerHTML = `<div class="ix-bench"><div class="ix-on"><h4>On the bench</h4>${list.length ? `<div class="ix-chips">${list.map((id, i) => `<button data-i="${i}" title="Put it back"><img src="photos/${id}.jpg" alt="">${esc(short(id))}<i>×</i></button>`).join('')}</div>` : '<p class="mut">Nothing yet. Pick parts up from the Qualcomm demo counter on the display wall and from the parts cart at the south end of the AI row, then bring them here.</p>'}
+    $('#ixB').innerHTML = `<div class="ix-bench"><div class="ix-on"><h4>On the bench</h4>${list.length ? `<div class="ix-chips">${list.map((id, i) => `<button data-i="${i}" title="Put it back"><img src="photos/${id}.jpg" alt="">${esc(short(id))}<i>×</i></button>`).join('')}</div>` : '<p class="mut">Nothing yet. Pick parts up from the Qualcomm demo counter on the display wall and from the parts cart in the corner by the tools wall, then bring them here.</p>'}
       ${warn}${note ? `<p class="ix-ok">${note}</p>` : ''}<p class="mut ix-small">Built so far: ${x.built.length} of ${RECIPES.length}${x.built.length ? ' · ' + x.built.map(id => RECIPES.find(r => r.id === id).n).join(', ') : ''}</p></div>
       <div class="ix-rec">${RECIPES.map(r => { const use = canBuild(r, list), done = x.built.includes(r.id); return `<div class="ix-card ${use ? 'ready' : ''} ${done ? 'done' : ''}"><div class="ix-ch"><b>${esc(r.n)}</b>${done ? '<i>Built ✓</i>' : ''}</div><p>${esc(r.d)}</p><ul>${r.need.map(n => { const ok = list.some(id => needOk(n, id)); const where = n[0] === 'qwiic' ? 'Parts cart' : (binOf(n[0]) || {}).n || ''; return `<li class="${ok ? 'ok' : ''}"><i>${ok ? '✓' : '·'}</i>${esc(needName(n))}${ok ? '' : `<small>${esc(where)}</small>`}</li>`; }).join('')}</ul><button class="btn ${use ? 'btn-p' : 'btn-g'}" data-r="${r.id}" ${use ? '' : 'disabled'}>${use ? 'Build it' : 'Parts missing'}</button></div>`; }).join('')}</div></div>`;
     $$('.ix-chips button').forEach(b => b.onclick = () => { x.bench.splice(+b.dataset.i, 1); save(); drawBench(); draw(); });
@@ -336,11 +335,11 @@ function roomPanel() {
 /* ---------- VR headset: a first-person walk on a giant UNO Q ---------- */
 let vrProp = null, VR = null;
 function buildVR() {
-  const x = 2.34, z = 3.72, y = A.topAt(x, z, 1.4); if (y < 0.4) return;
+  const x = 2.34, z = 3.15, y = A.topAt(x, z, 1.4); if (y < 0.4) return;
   const stand = new THREE.Group(); const base = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.012, 24), M('#e9ecef', 0.4)); base.position.y = 0.006; stand.add(base);
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 10), M('#c9ced6', 0.3, 0.6)); post.position.y = 0.09; stand.add(post);
   const hs = vrHeadset(); hs.position.y = 0.17; hs.rotation.y = -Math.PI / 2; stand.add(hs); stand.position.set(x, y, z); A.scene.add(stand); vrProp = stand;
-  const f = A.freeSpot(1.6, 3.75); A.PROPS.push({ x: f[0], z: f[1], r: 1.15, btn: 'VR', label: () => 'Put on the VR headset', act() { vrIntro(); } });
+  const f = A.freeSpot(1.6, 3.18); A.PROPS.push({ x: f[0], z: f[1], r: 1.15, btn: 'VR', label: () => 'Put on the VR headset', act() { vrIntro(); } });
 }
 function vrIntro() {
   const x = X();
@@ -422,12 +421,12 @@ function renderVR(R, dt) {
 }
 
 /* ---------- booking terminal ---------- */
-const KIOSK = { x: 2.0, z: -2.9 }; /* in the corridor, beside the lab door */
+const KIOSK = { x: 2.2, z: -2.9 }; /* in the lobby, beside the lab entrance and clear of the fire extinguisher */
 let tent = null, kioskTex = null;
 const seatKey = s => s.x.toFixed(2) + ',' + s.z.toFixed(2);
 function stations() {
   const L = A.SEATS.filter(s => s.pc && s.machine), row = L.filter(s => s.machine === 'Workstation PC' || s.machine === 'Mac mini').sort((a, b) => a.z - b.z), alc = L.filter(s => !row.includes(s)).sort((a, b) => a.x - b.x);
-  return row.map((s, i) => ({ s, n: 'Station ' + (i + 1) + ' · ' + s.machine, where: 'AI compute row' })).concat(alc.map(s => ({ s, n: s.machine, where: 'Qualcomm alcove' })));
+  return row.map((s, i) => ({ s, n: 'Station ' + (i + 1) + ' · ' + s.machine, where: 'AI compute row' })).concat(alc.map(s => ({ s, n: s.machine, where: 'Window desks' })));
 }
 function buildKiosk() {
   const g = new THREE.Group(); const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.0, 0.18), M('#e9ecef', 0.45)); post.position.y = 0.5; g.add(post);
@@ -449,7 +448,7 @@ const SLOTS = ['09:00 to 11:00', '11:00 to 13:00', '13:00 to 15:00', '15:00 to 1
 const takenBy = (st, day, slot) => ((st.length * 7 + day.charCodeAt(9) * 3 + slot * 5) % 4) === 0; /* some slots already taken, the same on every visit */
 function openBooking() {
   const x = X(), L = stations(); let sel = { st: 0, day: 1, slot: 1, name: x.book ? x.book.name : 'Visitor' };
-  open('Book a <b>workstation</b>', 'Innovation Lab · AI compute row and Qualcomm alcove', keyLine('Esc to close', '× to close'), null);
+  open('Book a <b>workstation</b>', 'Innovation Lab · AI compute row and window desks', keyLine('Esc to close', '× to close'), null);
   const D = days();
   const draw = () => {
     if (x.book) { const b = x.book;
@@ -486,23 +485,23 @@ function placeTent() {
 /* ---------- people: their space explained, then a quest ---------- */
 const ZTALK = {
   minh: 'Welcome to Level 1. Four spaces: the Innovation Lab through this door, the Seminar Room, the Applied Research Room and the CS Lecturers Room. The lab is where the boards, printers and AI computers live.',
-  thu: 'This is the AI compute row. Workstation PCs with RTX graphics alternate with Mac minis, and the Mac Studio and ASUS Ascent GX10 sit in the Qualcomm alcove by the door.',
-  ben: 'You are at the tools wall: pegboard, drawers and two 3D printers. FDM for strong parts, resin for fine detail.',
-  elena: 'The Seminar Room is for lectures, demos and workshops. Whatever is on the lectern shows on the big display.',
+  thu: 'This is the AI compute row. Workstation PCs with RTX graphics alternate with Mac minis, and the Mac Studio and ASUS Ascent GX10 are at the window desks.',
+  ben: 'You are at the teal tools wall: pegboard, parts bins, drawers and two 3D printers. FDM for strong parts, resin for fine detail.',
+  elena: 'The Seminar Room is for lectures, demos and workshops. It has its own walls, with a door in the corner straight into the lab. Whatever is on the lectern shows on the big display.',
   clara: 'The CS Lecturers Room: our desks, a meeting table and the coffee counter. Students come here for consultations.',
   lukas: 'I look after all four rooms. The room controls by the lab door switch the lights and every big screen, including the LED wall.',
   aisha: 'The Applied Research Room is for research teams and capstone groups: team tables with power built in, and a quiet corner with bean bags.',
-  sophie: 'This corridor joins all four rooms. The lab door is the wide one with the glass.',
+  sophie: 'This corridor joins all four rooms. The lab entrance is the opening beside the frosted window. A walkway on the street side leads straight from the lab to the exit.',
   marcus: 'The Workstation PCs have glass sides, so you can see the graphics card. They train the models the boards run.'
 };
 const QUESTS = [
-  { id: 'tour', by: 'minh', who: 'Minh, by the lab door in the corridor', n: 'Lab tour', offer: 'Here is a quest: a proper tour. Visit all four spaces, talk to three people and inspect five parts. Parts are on the display wall counter and on the parts cart at the south end of the AI row.',
+  { id: 'tour', by: 'minh', who: 'Minh, by the lab door in the corridor', n: 'Lab tour', offer: 'Here is a quest: a proper tour. Visit all four spaces, talk to three people and inspect five parts. Parts are on the display wall counter and on the parts cart in the corner by the tools wall.',
     steps: [['Visit all four spaces', () => A.SAVE.visited.length >= 4], ['Talk to three people', x => x.talked.filter(i => i !== 'minh').length >= 3], ['Inspect five parts', x => x.insp.length >= 5]] },
-  { id: 'boards', by: 'elena', who: 'Elena, at the Seminar Room lectern', n: 'Know your boards', offer: 'A quest from me: know your boards. Inspect the VENTUNO Q and the UNO Q 4GB on the display wall counter, then three Modulinos from the parts cart at the south end of the AI row.',
+  { id: 'boards', by: 'elena', who: 'Elena, at the Seminar Room lectern', n: 'Know your boards', offer: 'A quest from me: know your boards. Inspect the VENTUNO Q and the UNO Q 4GB on the display wall counter, then three Modulinos from the parts cart in the corner by the tools wall.',
     steps: [['Inspect the VENTUNO Q', x => x.insp.includes('ventuno')], ['Inspect the UNO Q 4GB', x => x.insp.includes('unoq4')], ['Inspect three Modulinos', x => x.insp.filter(i => /^m_/.test(i)).length >= 3]] },
   { id: 'compute', by: 'thu', who: 'Thu, in the AI compute row', n: 'Try the machines', offer: 'Quest for you: try the machines. Sit at a Workstation PC, at a Mac and at the ASUS Ascent GX10, and watch each demo on its screen.',
     steps: [['Watch the Workstation PC demo', x => x.demo.includes('Workstation PC')], ['Watch a Mac demo (Mac mini or Mac Studio)', x => x.demo.includes('Mac mini') || x.demo.includes('Mac Studio')], ['Watch the ASUS Ascent GX10 demo', x => x.demo.includes('ASUS Ascent GX10')]] },
-  { id: 'maker', by: 'ben', who: 'Ben, at the 3D printers', n: 'Build something', offer: 'Quest: build something. Carry parts to the Maker bench in the workspace alcoves and build a project. Three different projects and you are a real maker.',
+  { id: 'maker', by: 'ben', who: 'Ben, at the 3D printers', n: 'Build something', offer: 'Quest: build something. Carry parts to the Maker bench under the window and build a project. Three different projects and you are a real maker.',
     steps: [['Pick up a part', x => x.carried], ['Build a project at the Maker bench', x => x.built.length >= 1], ['Build three different projects', x => x.built.length >= 3]] },
   { id: 'tech', by: 'lukas', who: 'Lukas, the lab technician (he walks between the rooms)', n: 'Tech check', offer: 'Can you help with a tech check? At the room controls by the lab door, put the QR poster on the LED wall, try presentation lighting, then set everything back to normal.',
     steps: [['Show the QR poster on the LED wall', x => x.qr], ['Try presentation lighting', x => x.dimmed], ['Back to normal: lights on, slideshow on', x => x.normal]] },

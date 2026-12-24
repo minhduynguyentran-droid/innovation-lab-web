@@ -325,7 +325,7 @@ function drink() {
    BEHAVIOUR
    ===================================================================== */
 const ENTRY = [1.2, -3.9];                       /* the corridor by the lab door: where people arrive and leave */
-const TV = new T.Vector3(2.4, 1.6, 2.95);        /* the display wall screen */
+const TV = new T.Vector3(2.4, 1.6, 2.38);        /* the display wall screen */
 const KEEP = ['minh', 'thu', 'ben', 'elena', 'clara', 'lukas', 'aisha', 'david', 'marcus', 'kwame']; /* quest givers and their partners never leave */
 const HOUR = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
 const LUNCH = () => { const h = HOUR(); return h >= 11.5 && h < 13.5; };
@@ -412,7 +412,7 @@ function* lukasRoute(n) {
     loop++;
     const k = byId('kwame');
     if (k && loop % 2 === 1 && !k.gone) {
-      const cart = A.freeSpot(-5.15, 4.55); yield* walkTo(n, cart[0], cart[1], { near: 0.3 }); faceTo(n, -5.6, 4.95); yield 0.5;
+      const cart = A.freeSpot(-5.7, 4.25); yield* walkTo(n, cart[0], cart[1], { near: 0.3 }); faceTo(n, -6.2, 4.65); yield 0.5;
       gest(n, 'lean', 1.2, null, { hands: false }); yield 0.8; holdItem(n, 'R', boxMesh(), 'box'); gest(n, 'holdBox', Infinity); bark(n, 'Sensors for the research team.'); yield 0.6;
       const s = k.seat, f = s.face, hx = s.x + Math.sin(f) * 0.6 + Math.cos(f) * 0.25, hz = s.z + Math.cos(f) * 0.6 - Math.sin(f) * 0.25;
       yield* walkTo(n, hx, hz, { near: 0.3 }); faceTo(n, k.x, k.z); k.lookP = q => head(n, q); yield 0.6;
@@ -493,11 +493,11 @@ function giveToAsker(n) {
 
 /* ---------- Minh's guided tour: walk together, Minh waits if the visitor falls behind ---------- */
 const TOUR = [
-  { x: 1.45, z: 1.7, at: [2.4, 1.5, 2.2], text: 'The display wall: VENTUNO Q and UNO Q boards in the backlit shelves, with live demos on the counter.' },
-  { x: -3.7, z: 2.3, at: [-5.6, 1.0, 2.0], text: 'The AI compute row. Workstation PCs with RTX cards and Mac minis, all bookable at the terminal in the corridor.' },
-  { x: -4.3, z: -0.75, at: [-4.8, 0.9, -1.75], text: 'The workspace alcoves. The plain one is the Maker bench: bring parts here and build.' },
-  { x: 1.25, z: -1.45, at: [2.15, 1.0, -1.75], text: 'The tools wall: an FDM and a resin 3D printer. Start a print and come back when it is done.' },
-  { x: -1.9, z: 1.75, at: [-2.4, 0.8, 0.9], text: 'The petal tables. They split into four for a class, or join up for a team.' }
+  { x: 1.35, z: 1.7, at: [2.4, 1.5, 1.9], text: 'The display wall runs the whole length of the room: VENTUNO Q and UNO Q boards in the backlit shelves, with live demos on the counter.' },
+  { x: -4.3, z: -0.6, at: [-6.0, 1.0, -0.3], text: 'The AI compute row, along the glass. Workstation PCs with RTX cards and Mac minis, all bookable at the terminal in the corridor.' },
+  { x: -1.55, z: -0.75, at: [-1.55, 1.1, -2.2], text: 'The window desks. The middle one is the Maker bench: bring parts here and build.' },
+  { x: -5.1, z: 2.6, at: [-6.6, 1.0, 2.9], text: 'The teal wall is for tools and storage: an FDM and a resin 3D printer. Start a print and come back when it is done.' },
+  { x: -1.85, z: 2.3, at: [-3.0, 0.8, 3.4], text: 'The petal tables. They split into four for a class, or join up for a team.' }
 ];
 function* tour(n) {
   n.jobTalk = true; SV().touring = true;
@@ -517,7 +517,7 @@ function* tour(n) {
     faceTo(n, at.x, at.z); gest(n, 'point', 2.4, { at }); n.lookP = at; yield 0.8; n.lookP = null; faceTo(n, A.P.x, A.P.z);
     NPC.say(n, st.text); gest(n, 'talk', 4); yield 5.5;
   }
-  NPC.say(n, 'That is the lab. The Seminar Room, the Applied Research Room and the Lecturers Room are along the corridor. Enjoy!');
+  NPC.say(n, 'That is the lab. The Seminar Room, the Applied Research Room and the Lecturers Room are along the corridor, and the walkway by the street windows leads straight to the exit. Enjoy!');
   gest(n, 'wave', 2); const S = SV(); S.toured = true; S.touring = false; persist(); A.renderObjectives(); A.renderBadges();
   yield 3; yield* goHome(n);
 }
@@ -588,7 +588,7 @@ const CROWD_LOOKS = [
   { id: 'od4', name: 'Arjun', look: { person: 'm16', top: 'm03', bottom: 'm16', topColor: '' }, who: 'Open day visitor', say: ['Is the VR headset real? I want a go.', 'Robotics is why I came.'] },
   { id: 'od5', name: 'Sofia', look: { person: 'f07', top: 'f12', bottom: 'f07', topColor: '#2E7A5C' }, who: 'Open day visitor', say: ['We came from Da Nang for the open day.', 'I am taking photos for my brother.'] }
 ];
-const CROWD_STOPS = [[0.6, -3.5, null], [1.5, 1.9, [2.4, 1.5, 2.3]], [-3.6, 2.6, [-5.6, 1.0, 2.0]], [1.2, -1.4, [2.15, 1.0, -1.75]], [-1.9, 1.7, [-2.4, 0.8, 0.9]], [3.3, -3.0, null], [8.3, 2.2, [10.35, 1.3, -0.9]], [3.3, -3.0, null]];
+const CROWD_STOPS = [[0.6, -3.5, null], [1.2, 1.9, [2.4, 1.5, 1.9]], [-1.85, 2.3, [-3.0, 0.8, 3.4]], [-4.9, 2.5, [-6.6, 1.0, 2.9]], [-4.2, -0.6, [-6.0, 1.0, -0.3]], [3.3, -3.0, null], [8.3, 2.2, [10.35, 1.3, -0.9]], [3.3, -3.0, null]];
 const CROWD = { on: false, ns: [] };
 function crowd(on) {
   if (!window.NPC || !A) return; CROWD.on = on; SV().crowd = on; persist();
@@ -621,7 +621,7 @@ let CH = [];
 function visitorName() { const b = window.Interact && Interact._state && Interact._state().book; return b && b.name && b.name !== 'Visitor' ? b.name : ''; }
 function lines(n, base) {
   let out = base.slice(); const S = SV(), met = S.met || (S.met = {});
-  if (REQ && REQ.n === n) out = ['Could you bring me a ' + pname(REQ.id) + ' from the parts cart, at the south end of the AI row? I am stuck without it.'].concat(out);
+  if (REQ && REQ.n === n) out = ['Could you bring me a ' + pname(REQ.id) + ' from the parts cart, in the corner by the tools wall? I am stuck without it.'].concat(out);
   if (!n.metNow) { n.metNow = true;
     if (met[n.r.id] && met[n.r.id] < S.visits) { const nm = visitorName(), nb = document.querySelectorAll('#badges .chip').length;
       out = ['Welcome back' + (nm ? ', ' + nm : '') + '! ' + (nb ? 'You have ' + nb + ' badge' + (nb > 1 ? 's' : '') + ' already. ' : '') + 'Good to see you again.'].concat(out); }
@@ -645,7 +645,7 @@ function talking(n, text, nav, reply) {
 }
 function choose(i) { const n = window.NPC && NPC.talking, c = CH[i]; if (!n || !c) return; CH = []; const nav = NPC.panel && NPC.panel.querySelector('.ch'); if (nav) nav.innerHTML = ''; c.f(); }
 /* people point at what they talk about */
-const SPOTS = [[/printer/i, [2.15, 1.0, -1.75]], [/lectern|quiz/i, [10.35, 1.2, -0.9]], [/kiosk|sensor tap/i, [6.9, 1.2, -3.8]], [/coffee/i, [-7.0, 1.0, -10.6]], [/display wall|ventuno|qualcomm/i, [2.4, 1.5, 2.5]], [/workbench|smart car/i, [-2.0, 1.0, 5.5]], [/terminal|booking/i, [2.0, 1.2, -2.9]], [/parts cart/i, [-5.6, 0.9, 4.95]], [/maker bench/i, [-4.8, 0.9, -1.75]]];
+const SPOTS = [[/printer/i, [-6.5, 1.0, 2.6]], [/lectern|quiz/i, [10.35, 1.2, -0.9]], [/kiosk|sensor tap/i, [6.9, 1.2, -3.8]], [/coffee/i, [-7.0, 1.0, -10.6]], [/display wall|ventuno|qualcomm/i, [2.4, 1.5, 1.95]], [/workbench|smart car/i, [-5.1, 0.3, 3.95]], [/terminal|booking/i, [2.2, 1.2, -2.9]], [/parts cart/i, [-6.2, 0.9, 4.65]], [/maker bench/i, [-1.64, 0.9, -1.95]]];
 function pointAt(text) { for (const [re, p] of SPOTS) if (re.test(text)) return new T.Vector3(p[0], p[1], p[2]); return null; }
 function label(n) {
   if (REQ && REQ.n === n) return (window.Interact && Interact._carry.includes(REQ.id) ? 'Give the ' + pname(REQ.id) + ' to ' : 'Talk to ') + n.name + (window.Interact && Interact._carry.includes(REQ.id) ? '' : ' (needs a hand)');
